@@ -1,0 +1,4 @@
+"""
+Paquete de Pruebas Automatizadas.
+"""
+
