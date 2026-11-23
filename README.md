@@ -18,6 +18,10 @@ Proyecto-Aventura/
 ├── README.md                 # Documentación del proyecto, preparación y pruebas
 ├── main.py                   # Punto de entrada de la aplicación
 │
+├── docs/                     # DOCUMENTACIÓN Y ESPECIFICACIONES
+│   ├── requerimientos.md     # Matriz formal de Requerimientos Funcionales y No Funcionales
+│   └── plantilla BDD.jpg     # Diagrama Entidad-Relación de la base de datos
+│
 ├── src/
 │   ├── presentacion/         # 1. CAPA DE PRESENTACIÓN (UI / Consola)
 │   │   ├── __init__.py
