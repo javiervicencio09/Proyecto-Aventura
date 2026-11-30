@@ -20,10 +20,13 @@ Proyecto-Aventura/
 │
 ├── docs/                     # DOCUMENTACIÓN Y ESPECIFICACIONES
 │   ├── requerimientos.md     # Matriz formal de Requerimientos Funcionales y No Funcionales
-│   ├── plantilla BDD.jpg     # Diagrama Entidad-Relación de la base de datos
-│   └── sql/                  # Scripts DDL independientes para cada motor
+│   ├── validacion_bd.md      # Modelo físico v2, 10 preguntas de validación y auditoría IA
+│   ├── plantilla BDD.jpg     # Borrador inicial ERD (v1)
+│   ├── modelo_fisico_v2.drawio # Diagrama editable del Modelo Físico v2
+│   └── sql/                  # Scripts DDL v2 y datos de ejemplo para SQLite y MySQL
 │       ├── schema_sqlite.sql
-│       └── schema_mysql.sql
+│       ├── schema_mysql.sql
+│       └── datos_ejemplo_v2.sql
 │
 ├── src/
 │   ├── presentacion/         # 1. CAPA DE PRESENTACIÓN (UI / Consola)
