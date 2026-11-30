@@ -20,7 +20,10 @@ Proyecto-Aventura/
 │
 ├── docs/                     # DOCUMENTACIÓN Y ESPECIFICACIONES
 │   ├── requerimientos.md     # Matriz formal de Requerimientos Funcionales y No Funcionales
-│   └── plantilla BDD.jpg     # Diagrama Entidad-Relación de la base de datos
+│   ├── plantilla BDD.jpg     # Diagrama Entidad-Relación de la base de datos
+│   └── sql/                  # Scripts DDL independientes para cada motor
+│       ├── schema_sqlite.sql
+│       └── schema_mysql.sql
 │
 ├── src/
 │   ├── presentacion/         # 1. CAPA DE PRESENTACIÓN (UI / Consola)
@@ -136,7 +139,7 @@ cp .env.example .env
   ```
 
 * **Opción B: MySQL (XAMPP / WampServer / Servidor Remoto)**:
-  Si prefiere usar MySQL, cree primero la base de datos `viajes_aventura` en su servidor y configure su `.env`:
+  Si prefiere usar MySQL, puede crear la base de datos ejecutando el script `docs/sql/schema_mysql.sql` (o dejar que `main.py` cree las tablas automáticamente tras crear la BD `viajes_aventura`) y configure su `.env`:
   ```ini
   DB_ENGINE=mysql
   DB_HOST=localhost
@@ -172,9 +175,10 @@ test_03_persistencia_daos_crud ... ok
 test_04_negocio_seguridad_hashing ... ok
 test_05_negocio_validacion_modelos_poo ... ok
 test_06_negocio_servicios_flujo_completo ... ok
-test_07_presentacion_inicializacion_controlador ... ok
+test_07_negocio_crud_destinos_completo ... ok
+test_08_presentacion_inicializacion_controlador ... ok
 
-Ran 7 tests in 0.655s
+Ran 8 tests in 0.671s
 OK
 ```
 
@@ -200,4 +204,9 @@ Al iniciar, el sistema verificará automáticamente la base de datos y cargará 
 1. **Acceso Público:** Seleccione la opción `3` en el menú inicial para ver el catálogo público de paquetes sin iniciar sesión.
 2. **Registro de Usuario:** Seleccione la opción `2` para registrar un nuevo cliente con correo y contraseña propia (debe cumplir los requisitos de seguridad).
 3. **Flujo de Cliente:** Inicie sesión con `cliente@aventura.cl` (o el usuario recién creado), seleccione `1. Ver Paquetes Turisticos y Reservar` y confirme una reserva. Luego revise `2. Ver Mi Historial de Reservas`.
-4. **Flujo de Administrador:** Cierre sesión, inicie con `admin@aventura.cl`, ingrese a `1. Gestion de Destinos Turisticos` para crear un nuevo destino, o `2. Gestion de Paquetes Turisticos` para combinar destinos en un paquete con cupos definidos.
+4. **Flujo de Administrador (CRUD Completo de Destinos):** Cierre sesión, inicie con `admin@aventura.cl` e ingrese a `1. Gestion de Destinos Turisticos` para:
+   - Registrar un nuevo destino con nombre, descripción y costo base.
+   - Consultar detalle por ID o buscar destinos por texto.
+   - Modificar nombre, descripción o costo de un destino existente.
+   - Retirar o reactivar un destino conservando el historial de viajes, o eliminar físicamente si no tiene paquetes asociados.
+   - También puede ingresar a `2. Gestion de Paquetes Turisticos` para combinar destinos en un paquete con cupos definidos.

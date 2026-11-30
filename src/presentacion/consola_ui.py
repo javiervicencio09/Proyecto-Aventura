@@ -79,6 +79,37 @@ def pedir_flotante(etiqueta: str, min_val: float = 0.0) -> float:
             print("  [!] Ingrese un valor numérico válido.")
 
 
+def pedir_texto_con_defecto(etiqueta: str, valor_actual: str) -> str:
+    """Solicita un texto permitiendo presionar ENTER para conservar el valor actual."""
+    valor = input(f"{etiqueta} [{valor_actual}]: ").strip()
+    return valor if valor else valor_actual
+
+
+def pedir_flotante_con_defecto(etiqueta: str, valor_actual: float, min_val: float = 0.0) -> float:
+    """Solicita un número decimal permitiendo presionar ENTER para conservar el valor actual."""
+    while True:
+        raw = input(f"{etiqueta} [{valor_actual:,.0f}]: ").strip()
+        if not raw:
+            return valor_actual
+        val_str = raw.replace("$", "").replace(".", "").replace(",", ".")
+        try:
+            val = float(val_str)
+            if val < min_val:
+                print(f"  [!] El valor debe ser mayor o igual a {min_val}.")
+                continue
+            return val
+        except ValueError:
+            print("  [!] Ingrese un valor numérico válido.")
+
+
+def truncar_texto(texto: str, max_len: int = 35) -> str:
+    """Acorta un texto largo para mantener la legibilidad en tablas de consola."""
+    limpio = (texto or "").strip()
+    if len(limpio) <= max_len:
+        return limpio or "-"
+    return limpio[: max_len - 3] + "..."
+
+
 def imprimir_tabla(columnas: List[str], filas: List[List[Any]]) -> None:
     """Imprime una tabla formateada en texto plano."""
     if not filas:

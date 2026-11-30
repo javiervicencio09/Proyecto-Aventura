@@ -150,7 +150,11 @@ class TestArquitecturaPorCapas(unittest.TestCase):
         self.assertEqual(auth_user.email, email_test)
 
         # 3. Crear destino y paquete con 2 cupos
-        dest = destino_srv.registrar_destino("Valle de la Luna Test", 100000.0)
+        dest = destino_srv.registrar_destino(
+            f"Valle de la Luna {uuid.uuid4().hex[:6]}",
+            100000.0,
+            "Formaciones rocosas en Atacama."
+        )
         paquete = paquete_srv.crear_paquete(
             name="Escapada Lunar Test",
             start_date="2026-12-15",
@@ -175,10 +179,79 @@ class TestArquitecturaPorCapas(unittest.TestCase):
         paquete_restituido = paquete_srv.obtener_detalle(paquete.id)
         self.assertEqual(paquete_restituido.available_slots, 2)
 
+    def test_07_negocio_crud_destinos_completo(self):
+        """Verifica el CRUD completo de Destinos, validaciones, retiro lógico y bloqueo por uso."""
+        destino_srv = DestinoServicio()
+        paquete_srv = PaqueteServicio()
+
+        # 1. CREATE + Descripción + Unicidad
+        nombre_unico = f"Mendoza Cordillerana {uuid.uuid4().hex[:6]}"
+        creado = destino_srv.registrar_destino(
+            nombre_unico,
+            210000.0,
+            "Ruta del vino y vista al Aconcagua."
+        )
+        self.assertIsNotNone(creado.id)
+        self.assertEqual(creado.description, "Ruta del vino y vista al Aconcagua.")
+
+        # No permitir duplicados
+        with self.assertRaises(ValueError):
+            destino_srv.registrar_destino(nombre_unico.lower(), 200000.0)
+
+        # 2. READ / Consultar y Buscar
+        consultado = destino_srv.obtener_destino(creado.id)
+        self.assertIsNotNone(consultado)
+        self.assertEqual(consultado.name, nombre_unico)
+
+        encontrados = destino_srv.buscar_destinos("Aconcagua")
+        self.assertTrue(any(d.id == creado.id for d in encontrados))
+
+        # 3. UPDATE / Modificar
+        nuevo_nombre = f"Mendoza Premium {uuid.uuid4().hex[:6]}"
+        ok_mod = destino_srv.modificar_destino(
+            destino_id=creado.id,
+            name=nuevo_nombre,
+            base_cost=250000.0,
+            is_active=1,
+            description="Experiencia cordillerana completa."
+        )
+        self.assertTrue(ok_mod)
+
+        # Verificar persistencia en nueva instancia de servicio (simula reinicio)
+        reconsultado = DestinoServicio().obtener_destino(creado.id)
+        self.assertEqual(reconsultado.name, nuevo_nombre)
+        self.assertEqual(reconsultado.base_cost, 250000.0)
+        self.assertEqual(reconsultado.description, "Experiencia cordillerana completa.")
+
+        # 4. DELETE lógico / Retirar y Reactivar
+        self.assertTrue(destino_srv.desactivar_destino(creado.id))
+        self.assertFalse(destino_srv.obtener_destino(creado.id).activo)
+        self.assertTrue(destino_srv.reactivar_destino(creado.id))
+        self.assertTrue(destino_srv.obtener_destino(creado.id).activo)
+
+        # 5. Política de eliminación física:
+        # 5a. Si está asociado a un paquete, debe bloquear el borrado físico
+        paquete = paquete_srv.crear_paquete(
+            name=f"Paquete Test {uuid.uuid4().hex[:6]}",
+            start_date="2026-12-20",
+            end_date="2026-12-25",
+            destination_ids=[creado.id],
+            total_cost=260000.0,
+            available_slots=5
+        )
+        self.assertIsNotNone(paquete.id)
+        with self.assertRaises(ValueError):
+            destino_srv.eliminar_destino(creado.id)
+
+        # 5b. Un destino sin paquetes asociados sí puede eliminarse físicamente
+        sin_uso = destino_srv.registrar_destino(f"Destino Temporal {uuid.uuid4().hex[:6]}", 95000.0)
+        self.assertTrue(destino_srv.eliminar_destino(sin_uso.id))
+        self.assertIsNone(destino_srv.obtener_destino(sin_uso.id))
+
     # ==========================================================================
     # 3. PRUEBAS DE LA CAPA DE PRESENTACIÓN
     # ==========================================================================
-    def test_07_presentacion_inicializacion_controlador(self):
+    def test_08_presentacion_inicializacion_controlador(self):
         """Verifica que el controlador de presentación se inicialice e integre los servicios."""
         app = AplicacionConsola()
         self.assertIsNotNone(app.auth_srv)

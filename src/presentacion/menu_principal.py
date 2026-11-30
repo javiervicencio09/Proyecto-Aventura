@@ -15,6 +15,9 @@ from .consola_ui import (
     pedir_password,
     pedir_entero,
     pedir_flotante,
+    pedir_texto_con_defecto,
+    pedir_flotante_con_defecto,
+    truncar_texto,
     imprimir_tabla
 )
 from ..logica_negocio.modelos.usuario import Usuario
@@ -262,35 +265,178 @@ class AplicacionConsola:
     def _admin_destinos(self) -> None:
         while True:
             limpiar_pantalla()
-            encabezado("Gestion de Destinos Turisticos")
+            encabezado("Gestion de Destinos Turisticos (CRUD)")
             destinos = self.destino_srv.listar_destinos(solo_activos=False)
-            cols = ["ID", "Nombre", "Costo Base", "Estado"]
+            cols = ["ID", "Nombre", "Descripcion", "Costo Base", "Estado"]
             filas = [
-                [d.id, d.name, f"${d.base_cost:,.0f}", "ACTIVO" if d.activo else "INACTIVO"]
+                [
+                    d.id,
+                    d.name,
+                    truncar_texto(d.description, 32),
+                    f"${d.base_cost:,.0f}",
+                    "ACTIVO" if d.activo else "RETIRADO"
+                ]
                 for d in destinos
             ]
             imprimir_tabla(cols, filas)
 
             print("\n1. Registrar Nuevo Destino")
-            print("2. Desactivar Destino Existente")
+            print("2. Consultar Detalle / Buscar Destinos")
+            print("3. Modificar Destino Existente")
+            print("4. Retirar o Reactivar Destino (Conserva Historial)")
+            print("5. Eliminar Destino Definitivamente (Solo sin paquetes asociados)")
             print("0. Volver")
             sub_opc = pedir_texto("Seleccione")
+
             if sub_opc == "1":
-                nom = pedir_texto("Nombre del destino")
-                costo = pedir_flotante("Costo base ($CLP)")
-                try:
-                    d_nuevo = self.destino_srv.registrar_destino(nom, costo)
-                    print(f"\n  [OK] Destino #{d_nuevo.id} creado.")
-                except Exception as e:
-                    print(f"\n  [ERROR] {e}")
-                pausar()
+                self._destino_crear()
             elif sub_opc == "2":
-                d_id = pedir_entero("ID del destino a desactivar", min_val=1)
-                self.destino_srv.desactivar_destino(d_id)
-                print(f"\n  [OK] Destino #{d_id} desactivado.")
-                pausar()
+                self._destino_consultar()
+            elif sub_opc == "3":
+                self._destino_modificar()
+            elif sub_opc == "4":
+                self._destino_retirar_o_reactivar()
+            elif sub_opc == "5":
+                self._destino_eliminar_fisico()
             elif sub_opc == "0":
                 break
+            else:
+                print("  [!] Opcion invalida.")
+                pausar()
+
+    def _destino_crear(self) -> None:
+        encabezado("Registrar Nuevo Destino")
+        nom = pedir_texto("Nombre del destino")
+        desc = pedir_texto("Descripcion breve (opcional)", requerido=False)
+        costo = pedir_flotante("Costo base ($CLP, mayor a 0)", min_val=1.0)
+        try:
+            d_nuevo = self.destino_srv.registrar_destino(nom, costo, desc)
+            print(f"\n  [OK] Destino #{d_nuevo.id} '{d_nuevo.name}' registrado exitosamente.")
+        except Exception as e:
+            print(f"\n  [ERROR] No se pudo registrar: {e}")
+        pausar()
+
+    def _destino_consultar(self) -> None:
+        encabezado("Consultar Destinos")
+        print("1. Ver detalle completo por ID")
+        print("2. Buscar por nombre o descripcion")
+        modo = pedir_texto("Seleccione (Enter para cancelar)", requerido=False)
+        if modo == "1":
+            d_id = pedir_entero("Ingrese ID del destino", min_val=1)
+            destino = self.destino_srv.obtener_destino(d_id)
+            if not destino:
+                print(f"\n  [ERROR] No se encontro ningun destino con ID {d_id}.")
+            else:
+                paquetes_asoc = self.destino_srv.contar_paquetes_asociados(d_id)
+                print(f"\n  ID          : {destino.id}")
+                print(f"  Nombre      : {destino.name}")
+                print(f"  Descripcion : {destino.description or '(Sin descripcion)'}")
+                print(f"  Costo base  : ${destino.base_cost:,.0f} CLP")
+                print(f"  Estado      : {'ACTIVO' if destino.activo else 'RETIRADO'}")
+                print(f"  Paquetes    : Asociado a {paquetes_asoc} paquete(s)")
+        elif modo == "2":
+            termino = pedir_texto("Texto a buscar")
+            resultados = self.destino_srv.buscar_destinos(termino, solo_activos=False)
+            cols = ["ID", "Nombre", "Descripcion", "Costo Base", "Estado"]
+            filas = [
+                [d.id, d.name, truncar_texto(d.description, 32), f"${d.base_cost:,.0f}", "ACTIVO" if d.activo else "RETIRADO"]
+                for d in resultados
+            ]
+            imprimir_tabla(cols, filas)
+        pausar()
+
+    def _destino_modificar(self) -> None:
+        encabezado("Modificar Destino Existente")
+        d_id = pedir_entero("ID del destino a modificar (0 para volver)", min_val=0)
+        if d_id == 0:
+            return
+
+        actual = self.destino_srv.obtener_destino(d_id)
+        if not actual:
+            print(f"\n  [ERROR] No existe un destino con ID {d_id}.")
+            pausar()
+            return
+
+        print("  (Presione [ENTER] para mantener el valor actual de cada campo)")
+        nuevo_nombre = pedir_texto_con_defecto("Nombre", actual.name)
+        nueva_desc = pedir_texto_con_defecto("Descripcion", actual.description or "")
+        nuevo_costo = pedir_flotante_con_defecto("Costo base ($CLP)", actual.base_cost, min_val=1.0)
+
+        try:
+            ok = self.destino_srv.modificar_destino(
+                destino_id=d_id,
+                name=nuevo_nombre,
+                base_cost=nuevo_costo,
+                is_active=actual.is_active,
+                description=nueva_desc
+            )
+            if ok:
+                print(f"\n  [OK] Destino #{d_id} actualizado correctamente.")
+            else:
+                print("\n  [!] No se realizaron cambios.")
+        except Exception as e:
+            print(f"\n  [ERROR] No se pudo modificar: {e}")
+        pausar()
+
+    def _destino_retirar_o_reactivar(self) -> None:
+        encabezado("Retirar o Reactivar Destino")
+        d_id = pedir_entero("ID del destino (0 para volver)", min_val=0)
+        if d_id == 0:
+            return
+
+        actual = self.destino_srv.obtener_destino(d_id)
+        if not actual:
+            print(f"\n  [ERROR] No existe un destino con ID {d_id}.")
+            pausar()
+            return
+
+        asociados = self.destino_srv.contar_paquetes_asociados(d_id)
+        try:
+            if actual.activo:
+                if asociados > 0:
+                    print(f"\n  [AVISO] '{actual.name}' esta asociado a {asociados} paquete(s).")
+                    print("  Al retirarlo, dejara de ofrecerse en nuevos paquetes pero conservara el historial.")
+                confirma = pedir_texto(f"¿Confirma retirar el destino '{actual.name}'? (s/n)").lower()
+                if confirma == "s":
+                    self.destino_srv.desactivar_destino(d_id)
+                    print(f"\n  [OK] Destino #{d_id} retirado de futuras ofertas (historial conservado).")
+                else:
+                    print("  Operacion cancelada.")
+            else:
+                confirma = pedir_texto(f"El destino '{actual.name}' esta retirado. ¿Desea reactivarlo? (s/n)").lower()
+                if confirma == "s":
+                    self.destino_srv.reactivar_destino(d_id)
+                    print(f"\n  [OK] Destino #{d_id} reactivado exitosamente.")
+                else:
+                    print("  Operacion cancelada.")
+        except Exception as e:
+            print(f"\n  [ERROR] {e}")
+        pausar()
+
+    def _destino_eliminar_fisico(self) -> None:
+        encabezado("Eliminar Destino Definitivamente")
+        d_id = pedir_entero("ID del destino a eliminar (0 para volver)", min_val=0)
+        if d_id == 0:
+            return
+
+        actual = self.destino_srv.obtener_destino(d_id)
+        if not actual:
+            print(f"\n  [ERROR] No existe un destino con ID {d_id}.")
+            pausar()
+            return
+
+        confirma = pedir_texto(f"¿Confirma eliminar definitivamente '{actual.name}'? (s/n)").lower()
+        if confirma != "s":
+            print("  Operacion cancelada.")
+            pausar()
+            return
+
+        try:
+            self.destino_srv.eliminar_destino(d_id)
+            print(f"\n  [OK] Destino #{d_id} eliminado definitivamente de la base de datos.")
+        except Exception as e:
+            print(f"\n  [BLOQUEADO] {e}")
+        pausar()
 
     def _admin_paquetes(self) -> None:
         while True:

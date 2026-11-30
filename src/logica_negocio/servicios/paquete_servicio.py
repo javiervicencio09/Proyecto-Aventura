@@ -50,6 +50,7 @@ class PaqueteServicio:
             destinos_entidad.append(Destino(
                 id=dest_data["id"],
                 name=dest_data["name"],
+                description=dest_data.get("description") or "",
                 base_cost=float(dest_data["base_cost"]),
                 is_active=dest_data["is_active"]
             ))

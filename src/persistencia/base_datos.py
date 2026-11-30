@@ -10,12 +10,26 @@ Crea las tablas según el modelo relacional (ERD de Viajes Aventura):
 - reservations
 """
 from datetime import datetime
+from typing import Any
 from .conexion import abrir_conexion, cerrar_conexion, obtener_motor, marcador_sql, ERRORES_BD
+
+
+def _asegurar_columna(cursor: Any, motor: str, tabla: str, columna: str, definicion: str) -> None:
+    """Agrega una columna a una tabla existente si aún no existe (migración segura)."""
+    if motor == "sqlite":
+        cursor.execute(f"PRAGMA table_info({tabla});")
+        columnas = [row[1] if not isinstance(row, dict) else row["name"] for row in cursor.fetchall()]
+    else:
+        cursor.execute(f"SHOW COLUMNS FROM {tabla} LIKE '{columna}';")
+        columnas = [columna] if cursor.fetchone() else []
+
+    if columna not in columnas:
+        cursor.execute(f"ALTER TABLE {tabla} ADD COLUMN {columna} {definicion};")
 
 
 def inicializar_base_datos() -> None:
     """
-    Crea las tablas en la base de datos si aún no existen.
+    Crea las tablas en la base de datos si aún no existen y asegura columnas actualizadas.
     Compatible tanto con SQLite como con MySQL.
     """
     motor = obtener_motor()
@@ -40,6 +54,7 @@ def inicializar_base_datos() -> None:
                 CREATE TABLE IF NOT EXISTS destinations (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL,
+                    description TEXT DEFAULT '',
                     base_cost REAL NOT NULL,
                     is_active INTEGER NOT NULL DEFAULT 1
                 );
@@ -49,6 +64,7 @@ def inicializar_base_datos() -> None:
                 CREATE TABLE IF NOT EXISTS packages (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL,
+                    description TEXT DEFAULT '',
                     start_date DATE NOT NULL,
                     end_date DATE NOT NULL,
                     total_cost REAL NOT NULL,
@@ -62,7 +78,7 @@ def inicializar_base_datos() -> None:
                     package_id INTEGER NOT NULL,
                     destination_id INTEGER NOT NULL,
                     FOREIGN KEY (package_id) REFERENCES packages (id) ON DELETE CASCADE,
-                    FOREIGN KEY (destination_id) REFERENCES destinations (id) ON DELETE CASCADE
+                    FOREIGN KEY (destination_id) REFERENCES destinations (id) ON DELETE RESTRICT
                 );
             """)
 
@@ -79,12 +95,15 @@ def inicializar_base_datos() -> None:
                 );
             """)
 
+            _asegurar_columna(cursor, motor, "destinations", "description", "TEXT DEFAULT ''")
+            _asegurar_columna(cursor, motor, "packages", "description", "TEXT DEFAULT ''")
+
         else:
             # Tablas en sintaxis MySQL
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     id INT AUTO_INCREMENT PRIMARY KEY,
-                    full_name VARCHAR(150) NOT NULL,
+                    full_name VARCHAR(120) NOT NULL,
                     email VARCHAR(150) UNIQUE NOT NULL,
                     password_hash VARCHAR(255) NOT NULL,
                     role ENUM('admin', 'cliente', 'operador') NOT NULL,
@@ -95,7 +114,8 @@ def inicializar_base_datos() -> None:
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS destinations (
                     id INT AUTO_INCREMENT PRIMARY KEY,
-                    name VARCHAR(150) NOT NULL,
+                    name VARCHAR(120) NOT NULL,
+                    description TEXT,
                     base_cost DECIMAL(10,2) NOT NULL,
                     is_active TINYINT(1) NOT NULL DEFAULT 1
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -104,7 +124,8 @@ def inicializar_base_datos() -> None:
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS packages (
                     id INT AUTO_INCREMENT PRIMARY KEY,
-                    name VARCHAR(150) NOT NULL,
+                    name VARCHAR(120) NOT NULL,
+                    description TEXT,
                     start_date DATE NOT NULL,
                     end_date DATE NOT NULL,
                     total_cost DECIMAL(10,2) NOT NULL,
@@ -118,7 +139,7 @@ def inicializar_base_datos() -> None:
                     package_id INT NOT NULL,
                     destination_id INT NOT NULL,
                     FOREIGN KEY (package_id) REFERENCES packages (id) ON DELETE CASCADE,
-                    FOREIGN KEY (destination_id) REFERENCES destinations (id) ON DELETE CASCADE
+                    FOREIGN KEY (destination_id) REFERENCES destinations (id) ON DELETE RESTRICT
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             """)
 
@@ -135,6 +156,9 @@ def inicializar_base_datos() -> None:
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             """)
 
+            _asegurar_columna(cursor, motor, "destinations", "description", "TEXT")
+            _asegurar_columna(cursor, motor, "packages", "description", "TEXT")
+
         conn.commit()
     except ERRORES_BD as e:
         if conn:
@@ -150,7 +174,7 @@ def poblar_datos_semilla() -> None:
     Inserta datos de prueba si la base de datos está vacía:
     - 1 usuario Administrador (admin@aventura.cl / Admin1234!)
     - 1 usuario Cliente (cliente@aventura.cl / Cliente1234!)
-    - Destinos turísticos iniciales
+    - Destinos turísticos iniciales con descripción
     - Paquete turístico inicial con destinos vinculados
     """
     # Importación diferida para no generar dependencias circulares con lógica de negocio
@@ -187,13 +211,13 @@ def poblar_datos_semilla() -> None:
 
         if total_destinos == 0:
             destinos = [
-                ("Torres del Paine (Patagonia)", 450000.0, 1),
-                ("San Pedro de Atacama (Desierto)", 280000.0, 1),
-                ("Rapa Nui (Isla de Pascua)", 620000.0, 1),
-                ("Carretera Austral (Aysén)", 390000.0, 1),
-                ("Valparaíso Cultural y Costero", 120000.0, 1)
+                ("Torres del Paine (Patagonia)", "Parque nacional con glaciares, lagos turquesa y senderos de montaña.", 450000.0, 1),
+                ("San Pedro de Atacama (Desierto)", "Oasis en el desierto de Atacama con géiseres, salares y valles lunares.", 280000.0, 1),
+                ("Rapa Nui (Isla de Pascua)", "Isla polinésica reconocida por sus moáis, volcanes y cultura ancestral.", 620000.0, 1),
+                ("Carretera Austral (Aysén)", "Ruta escénica por fiordos, bosques templados y capillas de mármol.", 390000.0, 1),
+                ("Valparaíso Cultural y Costero", "Ciudad puerto patrimonio de la humanidad, cerros coloridos y ascensores.", 120000.0, 1)
             ]
-            sql_dest = f"INSERT INTO destinations (name, base_cost, is_active) VALUES ({m}, {m}, {m})"
+            sql_dest = f"INSERT INTO destinations (name, description, base_cost, is_active) VALUES ({m}, {m}, {m}, {m})"
             for d in destinos:
                 cursor.execute(sql_dest, d)
 
@@ -204,10 +228,13 @@ def poblar_datos_semilla() -> None:
 
         if total_paquetes == 0:
             sql_paq = f"""
-                INSERT INTO packages (name, start_date, end_date, total_cost, available_slots)
-                VALUES ({m}, {m}, {m}, {m}, {m})
+                INSERT INTO packages (name, description, start_date, end_date, total_cost, available_slots)
+                VALUES ({m}, {m}, {m}, {m}, {m}, {m})
             """
-            cursor.execute(sql_paq, ("Aventura Austral Clásica", "2026-12-01", "2026-12-10", 790000.0, 15))
+            cursor.execute(
+                sql_paq,
+                ("Aventura Austral Clásica", "Recorrido patagónico combinando Torres del Paine y Carretera Austral.", "2026-12-01", "2026-12-10", 840000.0, 15)
+            )
             paquete_id = cursor.lastrowid
 
             # Asociar destinos 1 (Torres del Paine) y 4 (Carretera Austral)
@@ -223,4 +250,3 @@ def poblar_datos_semilla() -> None:
     finally:
         cursor.close()
         cerrar_conexion(conn)
-
