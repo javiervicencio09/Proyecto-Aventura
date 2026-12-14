@@ -1,148 +1,103 @@
-# Proyecto Aventura — Sistema de Gestión de Viajes Turísticos
+# Proyecto Viajes Aventura — Sistema Integrado de Gestión Turística
 
-Base inicial de software para la agencia de viajes **"Viajes Aventura"**, desarrollada bajo una **arquitectura por capas** con buenas prácticas de programación orientada a objetos segura, persistencia desacoplada y gestión estricta de variables de entorno.
+Aplicación para la agencia **"Viajes Aventura"** (*TI3021 — Unidad 4: Programación Orientada a Objeto Seguro*), desarrollada en Python bajo una **arquitectura de 4 capas**, con **código fuente y SQL en inglés**, **interfaz de usuario en español**, control de acceso por rol en los servicios (`admin` y `client`), hashing criptográfico `PBKDF2-HMAC-SHA256` y persistencia relacional dual en **SQLite** y **MySQL**.
 
 ---
 
-## 🏛️ Arquitectura por Capas
+## 🏛️ Arquitectura por Capas y Estructura del Repositorio
 
-El proyecto está diseñado siguiendo una separación rigurosa de responsabilidades en tres capas fundamentales:
-
-```
+```text
 Proyecto-Aventura/
 │
-├── .env.example              # Plantilla de variables de entorno (versionado en Git)
-├── .env                      # Variables de entorno reales (LOCAL ÚNICAMENTE - en .gitignore)
-├── .gitignore                # Reglas de exclusión de Git (ignora .env, *.db, caches, etc.)
-├── requirements.txt          # Dependencias del proyecto (python-dotenv, PyMySQL)
-├── README.md                 # Documentación del proyecto, preparación y pruebas
-├── main.py                   # Punto de entrada de la aplicación
+├── .env.example                    # Plantilla de variables de entorno (versionada en Git)
+├── .env                            # Configuración real local (excluida en .gitignore)
+├── .gitignore                      # Exclusión de .env, *.db, .venv y cachés
+├── requirements.txt                # Dependencias oficiales (python-dotenv, PyMySQL)
+├── README.md                       # Guía de instalación, configuración y demostración
+├── main.py                         # Punto de entrada principal de la aplicación
 │
-├── docs/                     # DOCUMENTACIÓN Y ESPECIFICACIONES
-│   ├── requerimientos.md     # Matriz formal de Requerimientos Funcionales y No Funcionales
-│   ├── validacion_bd.md      # Modelo físico v2, 10 preguntas de validación y auditoría IA
-│   ├── plantilla BDD.jpg     # Borrador inicial ERD (v1)
-│   ├── modelo_fisico_v2.drawio # Diagrama editable del Modelo Físico v2
-│   └── sql/                  # Scripts DDL v2 y datos de ejemplo para SQLite y MySQL
+├── docs/                           # DOCUMENTACIÓN, MODELOS E INFORME TÉCNICO
+│   ├── requerimientos.md           # ERS (RF/RNF verificables) + Auditoría IA Sprint 1
+│   ├── validacion_bd.md            # Modelo Físico v2, 10 preguntas SQL + Auditoría IA Sprint 2
+│   ├── modelos_y_arquitectura.md   # 3 BPMN, Casos de Uso, Clases UML justificadas y Capas
+│   ├── pruebas_y_auditoria_ia.md   # Laboratorio de pruebas/fallos + Auditoría IA Sprint 3
+│   ├── informe_tecnico.md          # Informe Técnico Grupal completo (6 secciones)
+│   ├── plantilla BDD.jpg           # Evidencia histórica del borrador de BD v1 (Sprint 1)
+│   ├── diagrams/                   # Diagramas editables (.drawio) e imágenes renderizadas (.svg)
+│   │   ├── 01_bpmn_gestion_destinos.{drawio,svg}
+│   │   ├── 02_bpmn_preparacion_paquetes.{drawio,svg}
+│   │   ├── 03_bpmn_reservas_y_seguimiento.{drawio,svg}
+│   │   ├── 04_uml_casos_de_uso.{drawio,svg}
+│   │   ├── 05_uml_clases.{drawio,svg}
+│   │   ├── 06_arquitectura_por_capas.{drawio,svg}
+│   │   └── 07_modelo_fisico_v2.{drawio,svg}
+│   └── sql/                        # Scripts DDL v2 y datos de validación con hashes reales
 │       ├── schema_sqlite.sql
 │       ├── schema_mysql.sql
-│       └── datos_ejemplo_v2.sql
+│       └── sample_data_v2.sql
 │
 ├── src/
-│   ├── presentacion/         # 1. CAPA DE PRESENTACIÓN (UI / Consola)
-│   │   ├── __init__.py
-│   │   ├── consola_ui.py     # Componentes visuales, tablas, inputs seguros y formateo
-│   │   └── menu_principal.py # Orquestación de menús (Cliente / Administrador / Público)
+│   ├── presentation/               # 1. CAPA DE PRESENTACIÓN (CLI en español, sin SQL ni DAOs)
+│   │   ├── console_ui.py           # Tablas ASCII, parseo numérico seguro y captura de entradas
+│   │   └── main_menu.py            # Flujos completos de Administrador, Cliente y Catálogo Público
 │   │
-│   ├── logica_negocio/       # 2. CAPA DE LÓGICA DE NEGOCIO (Dominio y Reglas)
-│   │   ├── __init__.py
-│   │   ├── seguridad.py      # Hashing PBKDF2-HMAC-SHA256, validación de contraseñas y correos
-│   │   ├── modelos/          # Entidades POO del dominio (Usuario, Destino, Paquete, Reserva)
-│   │   └── servicios/        # Lógica de negocio (AuthServicio, DestinoServicio, PaqueteServicio, ReservaServicio)
+│   ├── services/                   # 2. CAPA DE SERVICIOS / NEGOCIO (Reglas + Permisos RBAC)
+│   │   ├── authorization.py        # Guardias require_authenticated, require_admin, require_owner_or_admin
+│   │   ├── auth_service.py         # Registro seguro de clientes, login y listado de usuarios
+│   │   ├── destination_service.py  # Hito 1: CRUD de destinos y política de retiro lógico
+│   │   ├── package_service.py      # Hito 2: Paquetes (>= 2 destinos ordenados) y múltiples salidas
+│   │   ├── reservation_service.py  # Hito 3: Reservas multipasajero atómicas y snapshots históricos
+│   │   └── trip_progress_service.py# Hito 3: Avance por etapas sincronizado y reporte filtrado
 │   │
-│   └── persistencia/         # 3. CAPA DE PERSISTENCIA (Base de Datos y DAOs)
-│       ├── __init__.py
-│       ├── conexion.py       # Conexión centralizada a BD (SQLite / MySQL) usando variables de entorno
-│       ├── base_datos.py     # Creación de tablas (DDL) y carga de datos semilla iniciales
-│       └── daos/             # Data Access Objects con consultas SQL parametrizadas (anti SQL Injection)
-│           ├── usuario_dao.py
-│           ├── destino_dao.py
-│           ├── paquete_dao.py
-│           └── reserva_dao.py
+│   ├── domain/                     # 3. CAPA DE DOMINIO (Entidades POO e Invariantes)
+│   │   ├── exceptions.py           # DomainError, AuthenticationError, PermissionDeniedError
+│   │   ├── security.py             # Hashing PBKDF2-HMAC-SHA256 con sal aleatoria de 16 bytes
+│   │   ├── user.py                 # User (roles estrictos: 'admin' y 'client')
+│   │   ├── destination.py          # Destination (validate, retire, reactivate)
+│   │   ├── itinerary_stop.py       # ItineraryStop (visit_order, change_order)
+│   │   ├── package_departure.py    # PackageDeparture (has_availability, deduct_slots, restore_slots)
+│   │   ├── travel_package.py       # TravelPackage (add_stop, calculate_base_price, validate_itinerary)
+│   │   ├── passenger.py            # Passenger (update_status)
+│   │   ├── trip_progress.py        # TripProgress (record_progress)
+│   │   └── reservation.py          # Reservation (confirm, cancel, snapshots históricos)
+│   │
+│   └── persistence/                # 4. CAPA DE PERSISTENCIA (Conexión .env y DAOs Parametrizados)
+│       ├── connection.py           # Conexión centralizada a SQLite / MySQL desde .env
+│       ├── database.py             # Creación de las 8 tablas v2 y carga de datos semilla
+│       └── daos/                   # Consultas SQL parametrizadas (? / %s) y transacciones atómicas
+│           ├── user_dao.py
+│           ├── destination_dao.py
+│           ├── package_dao.py
+│           ├── reservation_dao.py
+│           └── trip_progress_dao.py
 │
-└── tests/                    # PRUEBAS AUTOMATIZADAS
-    ├── __init__.py
-    └── test_capas.py         # Suite de pruebas unitarias e integrales para las 3 capas
+└── tests/
+    └── test_layers.py              # Suite de 9 pruebas automatizadas cubriendo las 4 capas y 3 hitos
 ```
-
-### Detalle de las Capas:
-
-1. **Capa de Presentación (`src/presentacion/`)**:
-   - Encargada de la interacción directa con el usuario mediante interfaz de consola estructurada (CLI).
-   - Captura datos, valida tipos primitivos de entrada y renderiza menús y tablas informativas.
-   - **Regla estricta:** No ejecuta sentencias SQL ni conoce la base de datos; delega todas las operaciones a la capa de lógica de negocio.
-
-2. **Capa de Lógica de Negocio (`src/logica_negocio/`)**:
-   - Contiene las reglas operativas de la agencia:
-     - Validación de credenciales y seguridad de contraseñas con hashing criptográfico (`PBKDF2-HMAC-SHA256` con sal aleatoria de 16 bytes).
-     - Validación de consistencia de fechas (inicio < término), cálculo de costos de paquetes y disponibilidad de cupos.
-     - Gestión transaccional de reservas: decremento atómico de cupos al reservar y restitución de cupo al cancelar.
-   - **Regla estricta:** Es independiente del conector o motor de base de datos específico; delega la persistencia a los DAOs.
-
-3. **Capa de Persistencia (`src/persistencia/`)**:
-   - **Aquí reside la conexión a la base de datos (`conexion.py`)**.
-   - Soporta de forma transparente **SQLite** (por defecto, sin configuración adicional requerida) y **MySQL** (mediante PyMySQL).
-   - Implementa el patrón **DAO (Data Access Object)** con consultas preparadas y parametrizadas (`?` para SQLite o `%s` para MySQL) para evitar vulnerabilidades de inyección SQL.
-
----
-
-## 🔐 Política de Variables de Entorno y Git
-
-- **`.env.example` (Versionado en Git)**: Contiene la plantilla de configuración documentada con valores de ejemplo seguros y explicaciones para cada parámetro. Debe mantenerse actualizado al añadir nuevas variables.
-- **`.env` (Exclusivo en Local)**: Contiene los valores de configuración reales del entorno local (claves, rutas de base de datos o contraseñas). **Está explícitamente ignorado en `.gitignore`** y nunca debe ser commiteado al repositorio.
-- **`.gitignore` (Versionado en Git)**: Configurado para excluir:
-  - Archivos `.env` y variantes locales.
-  - Bases de datos locales (`*.db`, `*.sqlite`, `*.sqlite3`).
-  - Entornos virtuales (`.venv/`, `venv/`).
-  - Archivos temporales y caché de Python (`__pycache__/`, `*.pyc`).
 
 ---
 
 ## 🚀 Preparación del Entorno
 
-Siga los siguientes pasos para configurar y ejecutar el proyecto desde cero:
+### 1. Requisitos previos e instalación
+Requiere **Python 3.10 o superior**. En una terminal ubicada en `Proyecto-Aventura/`:
 
-### 1. Requisitos Previos
-- **Python 3.10 o superior** instalado en el sistema.
-- Verificar versión en terminal:
-  ```bash
-  python --version
-  ```
-
-### 2. (Opcional pero Recomendado) Crear y Activar un Entorno Virtual
-
-En Windows (PowerShell o CMD):
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
-```
-
-En Linux / macOS:
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Instalar Dependencias del Proyecto
-Instale los paquetes requeridos indicados en `requirements.txt`:
-```bash
 pip install -r requirements.txt
-```
-
-### 4. Configurar el Archivo de Entorno `.env`
-Genere su archivo local a partir de la plantilla versionada:
-
-En Windows (CMD / PowerShell):
-```powershell
 copy .env.example .env
 ```
 
-En Linux / macOS:
-```bash
-cp .env.example .env
-```
+### 2. Configuración del motor de Base de Datos (`.env`)
 
-#### Opciones de Base de Datos en `.env`:
-
-* **Opción A: SQLite (Recomendada para pruebas rápidas out-of-the-box)**:
-  No requiere instalar ningún servidor adicional. Mantenga en su `.env`:
+- **Opción A — SQLite (por defecto, sin servidor externo):**
   ```ini
   DB_ENGINE=sqlite
   DB_NAME=viajes_aventura.db
   ```
-
-* **Opción B: MySQL (XAMPP / WampServer / Servidor Remoto)**:
-  Si prefiere usar MySQL, puede crear la base de datos ejecutando el script `docs/sql/schema_mysql.sql` (o dejar que `main.py` cree las tablas automáticamente tras crear la BD `viajes_aventura`) y configure su `.env`:
+- **Opción B — MySQL / MariaDB (XAMPP, WampServer o servidor local):**
+  Inicie el servicio MySQL, ejecute [`docs/sql/schema_mysql.sql`](./docs/sql/schema_mysql.sql) (o cree la base `viajes_aventura` vacía para que `main.py` cree automáticamente las 8 tablas) y actualice su `.env`:
   ```ini
   DB_ENGINE=mysql
   DB_HOST=localhost
@@ -154,62 +109,29 @@ cp .env.example .env
 
 ---
 
-## 🧪 Cómo Hacer la Prueba
+## 🧪 Ejecución de Pruebas y Demostración del Recorrido Completo
 
-El proyecto incluye dos métodos de prueba: una **suite de pruebas automatizadas** y una **prueba interactiva en consola**.
-
-### Método 1: Prueba Automatizada (Recomendado para verificación rápida)
-
-Ejecute la suite completa de pruebas unitarias e integrales que valida las tres capas:
+### 1. Suite de Pruebas Automatizadas (Verificación rápida)
 ```bash
-python -m unittest tests/test_capas.py -v
+python -m unittest tests/test_layers.py -v
 ```
+Comprueba conexión y creación de las **8 tablas v2**, hashing `PBKDF2`, validación de entidades POO, permisos RBAC en servicios, CRUD de destinos con retiro lógico, paquetes con ≥ 2 destinos y múltiples salidas, el **Mini Desafío de 3 cupos**, inmutabilidad histórica de reservas, seguimiento sincronizado por etapas y reportes filtrados (`Ran 9 tests ... OK`).
 
-**Lo que verifica esta prueba:**
-1. **Capa de Persistencia:** Apertura/cierre de conexión a la BD, creación automática de las 5 tablas relacionales y operaciones CRUD parametrizadas.
-2. **Capa de Lógica de Negocio:** Hashing PBKDF2 y comparación resistente a timing attacks, validación de modelos POO (fechas, correos, costos positivos), registro de usuarios, creación de paquetes turísticos y reservas con ajuste atómico de cupos.
-3. **Capa de Presentación:** Inicialización correcta de controladores e inyección de servicios.
-
-Resultado esperado:
-```text
-test_01_persistencia_conexion_exitosa ... ok
-test_02_persistencia_tablas_creadas ... ok
-test_03_persistencia_daos_crud ... ok
-test_04_negocio_seguridad_hashing ... ok
-test_05_negocio_validacion_modelos_poo ... ok
-test_06_negocio_servicios_flujo_completo ... ok
-test_07_negocio_crud_destinos_completo ... ok
-test_08_presentacion_inicializacion_controlador ... ok
-
-Ran 8 tests in 0.671s
-OK
-```
-
----
-
-### Método 2: Prueba Manual Interactiva
-
-Inicie la aplicación principal:
+### 2. Demostración Interactiva de los 4 Pasos Integrados (Sprint 3)
+Inicie la aplicación:
 ```bash
 python main.py
 ```
 
-Al iniciar, el sistema verificará automáticamente la base de datos y cargará los **datos semilla de prueba** si la base está vacía.
-
-#### Cuentas de Acceso Preconfiguradas:
-
-| Rol | Correo Electrónico | Contraseña | Capacidades |
+#### Cuentas Semilla Preconfiguradas
+| Rol | Correo Electrónico | Contraseña | Permisos principales |
 | :--- | :--- | :--- | :--- |
-| **Administrador** | `admin@aventura.cl` | `Admin1234!` | Gestión de destinos, creación de paquetes, visualización de todas las reservas y usuarios. |
-| **Cliente** | `cliente@aventura.cl` | `Cliente1234!` | Ver catálogo, realizar reservas de paquetes turísticos, revisar historial propio y cancelar reservas. |
+| **Administrador** | `admin@aventura.cl` | `Admin1234!` | CRUD de destinos, paquetes y salidas, registro de etapas de viaje, reporte filtrado de pasajeros y listado de usuarios. |
+| **Cliente (Ana)** | `cliente@aventura.cl` | `Cliente1234!` | Consulta de salidas abiertas, reservas multipasajero, consulta de historial/avance por etapas y cancelación propia. |
+| **Cliente (Pedro)** | `pedro@aventura.cl` | `Cliente1234!` | Segunda cuenta cliente lista para demostrar control de cupos (Mini Desafío) y aislamiento de reservas entre clientes. |
 
-#### Casos de Prueba Sugeridos:
-1. **Acceso Público:** Seleccione la opción `3` en el menú inicial para ver el catálogo público de paquetes sin iniciar sesión.
-2. **Registro de Usuario:** Seleccione la opción `2` para registrar un nuevo cliente con correo y contraseña propia (debe cumplir los requisitos de seguridad).
-3. **Flujo de Cliente:** Inicie sesión con `cliente@aventura.cl` (o el usuario recién creado), seleccione `1. Ver Paquetes Turisticos y Reservar` y confirme una reserva. Luego revise `2. Ver Mi Historial de Reservas`.
-4. **Flujo de Administrador (CRUD Completo de Destinos):** Cierre sesión, inicie con `admin@aventura.cl` e ingrese a `1. Gestion de Destinos Turisticos` para:
-   - Registrar un nuevo destino con nombre, descripción y costo base.
-   - Consultar detalle por ID o buscar destinos por texto.
-   - Modificar nombre, descripción o costo de un destino existente.
-   - Retirar o reactivar un destino conservando el historial de viajes, o eliminar físicamente si no tiene paquetes asociados.
-   - También puede ingresar a `2. Gestion de Paquetes Turisticos` para combinar destinos en un paquete con cupos definidos.
+#### Recorrido sugerido para la defensa:
+1. **Paso 01 — Administrador prepara la oferta:** Inicie sesión con `admin@aventura.cl`, revise `1. Gestión de Destinos` (*Santiago, Mendoza, Buenos Aires*) y en `2. Gestión de Paquetes y Salidas` cree un paquete con ≥ 2 destinos en orden o agregue una nueva salida programada.
+2. **Paso 02 — Cliente confirma reserva multipasajero:** Cierre sesión, entre con `cliente@aventura.cl`, elija `1. Consultar Ofertas y Reservar`, seleccione la salida de 3 cupos y reserve para **2 pasajeros** (*Ana Martínez* y *Luis Martínez*). *(Opcional: entre con `pedro@aventura.cl` e intente reservar otros 2 cupos en la misma salida para comprobar el rechazo controlado al quedar solo 1 cupo).*
+3. **Paso 03 — Administrador registra avance del viaje:** Inicie con `admin@aventura.cl`, entre a `3. Gestión de Reservas y Registro de Avance por Etapas` → opción `2`, marque la etapa `1. Santiago` como **Completada** y `2. Mendoza` como **En curso**, y compruebe el reporte en `4. Consultar Pasajeros por Paquete, Período y Estado`.
+4. **Paso 04 — Persistencia tras reinicio e historial del Cliente:** Cierre completamente el programa (`0. Salir`), vuelva a ejecutar `python main.py`, inicie sesión con `cliente@aventura.cl` y abra `2. Consultar Mis Reservas, Pasajeros y Avance del Viaje` para verificar que el precio contratado, itinerario congelado, pasajeros y etapas continúan intactos.
