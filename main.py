@@ -1,44 +1,40 @@
 """
-Punto de Entrada Principal del Sistema Viajes Aventura.
-Inicia la capa de persistencia y cede el control a la capa de presentación.
+Main Entry Point for the Viajes Aventura System.
+Initializes the Persistence Layer and delegates execution to the Presentation Layer.
 """
-import sys
 import os
+import sys
 
-# Asegurar que la raíz del proyecto esté en el PYTHONPATH
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from src.persistencia.base_datos import inicializar_base_datos, poblar_datos_semilla
-from src.persistencia.conexion import ConexionError, obtener_motor
-from src.presentacion.menu_principal import iniciar_aplicacion
+from src.persistence.connection import DatabaseConnectionError, get_engine
+from src.persistence.database import initialize_database, seed_initial_data
+from src.presentation.main_menu import start_application
 
 
-def main():
+def main() -> None:
     print("Iniciando Sistema Viajes Aventura...")
 
     try:
-        # 1. Capa de Persistencia: Inicialización de esquema y datos semilla
-        print(f" -> Verificando base de datos (Motor: '{obtener_motor()}')...")
-        inicializar_base_datos()
-        poblar_datos_semilla()
-        print(" -> Base de datos inicializada correctamente.")
-    except ConexionError as e:
-        print(f"\n[ERROR CRITICO DE PERSISTENCIA] No se pudo conectar a la base de datos:")
-        print(f"  {e}")
-        print("\nRevise el archivo .env y asegurese de que la configuracion sea correcta.")
+        print(f" -> Verificando base de datos (Motor configurado: '{get_engine()}')...")
+        initialize_database()
+        seed_initial_data()
+        print(" -> Base de datos inicializada y verificada correctamente.")
+    except DatabaseConnectionError as exc:
+        print("\n[ERROR CRÍTICO DE PERSISTENCIA] No se pudo conectar a la base de datos:")
+        print(f"  {exc}")
+        print("\nRevise su archivo local .env y verifique que la configuración sea correcta.")
         sys.exit(1)
-    except Exception as e:
-        print(f"\n[ERROR INESPERADO AL INICIAR]: {e}")
+    except Exception as exc:
+        print(f"\n[ERROR INESPERADO AL INICIAR EL SISTEMA]: {exc}")
         sys.exit(1)
 
-    # 2. Capa de Presentación: Ejecución de la interfaz de usuario
     try:
-        iniciar_aplicacion()
+        start_application()
     except KeyboardInterrupt:
-        print("\n\nAplicacion finalizada por el usuario.")
+        print("\n\nAplicación finalizada por el usuario.")
         sys.exit(0)
 
 
 if __name__ == "__main__":
     main()
-
