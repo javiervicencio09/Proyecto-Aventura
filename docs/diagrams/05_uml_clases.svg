@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="940" viewBox="0 0 1620 940">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
+  </marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
+  </marker>
+  <marker id="diamond" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+    <path d="M 0 5 L 7 0 L 14 5 L 7 10 z" fill="#334155"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1620" height="940" fill="#FFFFFF"/>
+<text x="60.0" y="40.3" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="start">Diagrama UML de Clases Integrado — Viajes Aventura (src/domain)</text>
+<text x="60.0" y="61.2" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start">Coherencia 1:1 con las entidades POO en Python (identificadores en inglés, tipos estándar, operaciones y multiplicidades)</text>
+<rect x="40.0" y="95.0" width="295.0" height="210.0" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4"/>
+<rect x="40.0" y="95.0" width="295.0" height="32.0" rx="6" fill="#1E293B" stroke="#1E293B" stroke-width="1.4"/>
+<text x="187.5" y="115.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">User</text>
+<rect x="40.0" y="127.0" width="295.0" height="106.0" fill="#FFFFFF" stroke="none"/>
+<text x="50.0" y="144.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- id: int</text>
+<text x="50.0" y="160.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- full_name: str</text>
+<text x="50.0" y="176.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- email: str</text>
+<text x="50.0" y="192.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- password_hash: str</text>
+<text x="50.0" y="208.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- role: str</text>
+<text x="50.0" y="224.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- created_at: str</text>
+<line x1="40.0" y1="237.0" x2="335.0" y2="237.0" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="40.0" y="241.0" width="295.0" height="64.0" fill="#F8FAFC" stroke="none"/>
+<text x="50.0" y="258.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ validate(): None</text>
+<text x="50.0" y="274.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ verify_password(plain_password: str): bool</text>
+<text x="50.0" y="290.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ is_admin(): bool</text>
+<rect x="435.0" y="95.0" width="300.0" height="226.0" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<rect x="435.0" y="95.0" width="300.0" height="32.0" rx="6" fill="#0F766E" stroke="#0F766E" stroke-width="1.4"/>
+<text x="585.0" y="115.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Reservation</text>
+<rect x="435.0" y="127.0" width="300.0" height="126.0" fill="#FFFFFF" stroke="none"/>
+<text x="445.0" y="144.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- id: int</text>
+<text x="445.0" y="160.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- reservation_date: str</text>
+<text x="445.0" y="176.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- passenger_count: int</text>
+<text x="445.0" y="192.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- unit_price_snapshot: float</text>
+<text x="445.0" y="208.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- total_paid: float</text>
+<text x="445.0" y="224.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- itinerary_snapshot: str</text>
+<text x="445.0" y="240.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- status: str</text>
+<line x1="435.0" y1="257.0" x2="735.0" y2="257.0" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="435.0" y="261.0" width="300.0" height="60.0" fill="#F8FAFC" stroke="none"/>
+<text x="445.0" y="278.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ validate(): None</text>
+<text x="445.0" y="294.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ confirm(): None</text>
+<text x="445.0" y="310.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ cancel(): None</text>
+<rect x="835.0" y="95.0" width="290.0" height="180.0" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<rect x="835.0" y="95.0" width="290.0" height="32.0" rx="6" fill="#0F766E" stroke="#0F766E" stroke-width="1.4"/>
+<text x="980.0" y="115.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Passenger</text>
+<rect x="835.0" y="127.0" width="290.0" height="80.0" fill="#FFFFFF" stroke="none"/>
+<text x="845.0" y="144.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- id: int</text>
+<text x="845.0" y="160.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- full_name: str</text>
+<text x="845.0" y="176.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- document_id: str</text>
+<text x="845.0" y="192.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- travel_status: str</text>
+<line x1="835.0" y1="211.0" x2="1125.0" y2="211.0" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="835.0" y="215.0" width="290.0" height="60.0" fill="#F8FAFC" stroke="none"/>
+<text x="845.0" y="232.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ validate(): None</text>
+<text x="845.0" y="248.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ update_status(new_status: str): None</text>
+<rect x="1225.0" y="95.0" width="335.0" height="180.0" rx="6" fill="#FFFFFF" stroke="#7C2D12" stroke-width="1.4"/>
+<rect x="1225.0" y="95.0" width="335.0" height="32.0" rx="6" fill="#7C2D12" stroke="#7C2D12" stroke-width="1.4"/>
+<text x="1392.5" y="115.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">TripProgress</text>
+<rect x="1225.0" y="127.0" width="335.0" height="80.0" fill="#FFFFFF" stroke="none"/>
+<text x="1235.0" y="144.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- id: int</text>
+<text x="1235.0" y="160.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- stage_status: str</text>
+<text x="1235.0" y="176.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- updated_at: str</text>
+<text x="1235.0" y="192.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- notes: str</text>
+<line x1="1225.0" y1="211.0" x2="1560.0" y2="211.0" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="1225.0" y="215.0" width="335.0" height="60.0" fill="#F8FAFC" stroke="none"/>
+<text x="1235.0" y="232.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ validate(): None</text>
+<text x="1235.0" y="248.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ record_progress(status: str, user_id: int, notes: str): None</text>
+<rect x="435.0" y="420.0" width="300.0" height="240.0" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.4"/>
+<rect x="435.0" y="420.0" width="300.0" height="32.0" rx="6" fill="#1E3A8A" stroke="#1E3A8A" stroke-width="1.4"/>
+<text x="585.0" y="440.6" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">PackageDeparture</text>
+<rect x="435.0" y="452.0" width="300.0" height="126.0" fill="#FFFFFF" stroke="none"/>
+<text x="445.0" y="469.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- id: int</text>
+<text x="445.0" y="485.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- start_date: str</text>
+<text x="445.0" y="501.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- end_date: str</text>
+<text x="445.0" y="517.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- price: float</text>
+<text x="445.0" y="533.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- total_slots: int</text>
+<text x="445.0" y="549.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- available_slots: int</text>
+<text x="445.0" y="565.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- status: str</text>
+<line x1="435.0" y1="582.0" x2="735.0" y2="582.0" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="435.0" y="586.0" width="300.0" height="74.0" fill="#F8FAFC" stroke="none"/>
+<text x="445.0" y="603.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ validate(): None</text>
+<text x="445.0" y="619.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ has_availability(requested_slots: int): bool</text>
+<text x="445.0" y="635.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ deduct_slots(quantity: int): None</text>
+<text x="445.0" y="651.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ restore_slots(quantity: int): None</text>
+<rect x="835.0" y="420.0" width="315.0" height="224.0" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.4"/>
+<rect x="835.0" y="420.0" width="315.0" height="32.0" rx="6" fill="#1E3A8A" stroke="#1E3A8A" stroke-width="1.4"/>
+<text x="992.5" y="440.6" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">TravelPackage</text>
+<rect x="835.0" y="452.0" width="315.0" height="96.0" fill="#FFFFFF" stroke="none"/>
+<text x="845.0" y="469.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- id: int</text>
+<text x="845.0" y="485.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- name: str</text>
+<text x="845.0" y="501.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- description: str</text>
+<text x="845.0" y="517.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- base_price: float</text>
+<text x="845.0" y="533.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- is_active: bool</text>
+<line x1="835.0" y1="552.0" x2="1150.0" y2="552.0" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="835.0" y="556.0" width="315.0" height="88.0" fill="#F8FAFC" stroke="none"/>
+<text x="845.0" y="573.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ add_stop(dest: Destination, order: int): ItineraryStop</text>
+<text x="845.0" y="589.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ get_itinerary(): list[ItineraryStop]</text>
+<text x="845.0" y="605.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ calculate_base_price(): float</text>
+<text x="845.0" y="621.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ validate_itinerary(): None</text>
+<rect x="1225.0" y="420.0" width="335.0" height="148.0" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<rect x="1225.0" y="420.0" width="335.0" height="32.0" rx="6" fill="#334155" stroke="#334155" stroke-width="1.4"/>
+<text x="1392.5" y="440.6" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">ItineraryStop</text>
+<rect x="1225.0" y="452.0" width="335.0" height="52.0" fill="#FFFFFF" stroke="none"/>
+<text x="1235.0" y="469.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- id: int</text>
+<text x="1235.0" y="485.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- visit_order: int</text>
+<line x1="1225.0" y1="508.0" x2="1560.0" y2="508.0" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="1225.0" y="512.0" width="335.0" height="56.0" fill="#F8FAFC" stroke="none"/>
+<text x="1235.0" y="529.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ validate(): None</text>
+<text x="1235.0" y="545.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ change_order(new_order: int): None</text>
+<rect x="1225.0" y="665.0" width="335.0" height="212.0" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4"/>
+<rect x="1225.0" y="665.0" width="335.0" height="32.0" rx="6" fill="#1E293B" stroke="#1E293B" stroke-width="1.4"/>
+<text x="1392.5" y="685.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Destination</text>
+<rect x="1225.0" y="697.0" width="335.0" height="110.0" fill="#FFFFFF" stroke="none"/>
+<text x="1235.0" y="714.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- id: int</text>
+<text x="1235.0" y="730.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- name: str</text>
+<text x="1235.0" y="746.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- country: str</text>
+<text x="1235.0" y="762.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- description: str</text>
+<text x="1235.0" y="778.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- base_cost: float</text>
+<text x="1235.0" y="794.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">- is_active: bool</text>
+<line x1="1225.0" y1="811.0" x2="1560.0" y2="811.0" stroke="#CBD5E1" stroke-width="1"/>
+<rect x="1225.0" y="815.0" width="335.0" height="62.0" fill="#F8FAFC" stroke="none"/>
+<text x="1235.0" y="832.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ validate(): None</text>
+<text x="1235.0" y="848.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ retire(): None</text>
+<text x="1235.0" y="864.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">+ reactivate(): None</text>
+<rect x="40.0" y="705.0" width="700.0" height="150.0" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<rect x="40.0" y="705.0" width="700.0" height="28.0" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="52.0" y="723.2" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Convenciones y Reglas del Modelo POO</text>
+<text x="50.0" y="750.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">• Roles únicos en User: &#x27;admin&#x27; (Administrador) y &#x27;client&#x27; (Cliente).</text>
+<text x="50.0" y="766.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">• Multiplicidades clave: 1 TravelPackage compone 2..* ItineraryStop; 1 Reservation incluye 1..* Passenger.</text>
+<text x="50.0" y="782.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">• Composición (◆): las paradas pertenecen al paquete y los pasajeros pertenecen a su reserva.</text>
+<text x="50.0" y="798.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">• Historial inmutable: Destination.retire() desactiva futuras ofertas sin borrar viajes anteriores.</text>
+<path d="M 335.0 200.0 L 435.0 196.7" fill="none" stroke="#334155" stroke-width="1.5"/>
+<rect x="317.8" y="188.3" width="134.4" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="385.0" y="201.3" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#334155" text-anchor="middle">places (1 .. 0..*)</text>
+<path d="M 735.0 185.4 L 835.0 185.0" fill="none" stroke="#334155" stroke-width="1.5" marker-start="url(#diamond)"/>
+<rect x="707.6" y="175.2" width="154.8" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="785.0" y="188.2" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#334155" text-anchor="middle">includes (1 ◆── 1..*)</text>
+<path d="M 1125.0 185.0 L 1225.0 185.0" fill="none" stroke="#334155" stroke-width="1.5"/>
+<rect x="1107.8" y="175.0" width="134.4" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="1175.0" y="188.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#334155" text-anchor="middle">tracks (1 .. 0..*)</text>
+<path d="M 585.0 321.0 L 585.0 420.0" fill="none" stroke="#334155" stroke-width="1.5"/>
+<rect x="521.2" y="360.5" width="127.6" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="585.0" y="373.5" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#334155" text-anchor="middle">books (0..* .. 1)</text>
+<path d="M 835.0 532.0 L 735.0 532.8" fill="none" stroke="#334155" stroke-width="1.5"/>
+<rect x="707.6" y="522.4" width="154.8" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="785.0" y="535.4" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#334155" text-anchor="middle">schedules (1 .. 0..*)</text>
+<path d="M 1150.0 493.9 L 1225.0 494.0" fill="none" stroke="#334155" stroke-width="1.5" marker-start="url(#diamond)"/>
+<rect x="1110.1" y="484.0" width="154.8" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="1187.5" y="497.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#334155" text-anchor="middle">composes (1 ◆── 2..*)</text>
+<path d="M 1392.5 275.0 L 1392.5 420.0" fill="none" stroke="#334155" stroke-width="1.5"/>
+<rect x="1318.5" y="337.5" width="148.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="1392.5" y="350.5" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#334155" text-anchor="middle">stage of (0..* .. 1)</text>
+<path d="M 1392.5 568.0 L 1392.5 665.0" fill="none" stroke="#334155" stroke-width="1.5"/>
+<rect x="1325.3" y="606.5" width="134.4" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="1392.5" y="619.5" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#334155" text-anchor="middle">visits (0..* .. 1)</text>
+</svg>
