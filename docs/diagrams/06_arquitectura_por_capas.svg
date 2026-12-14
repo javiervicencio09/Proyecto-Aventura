@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="825" viewBox="0 0 1100 825">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
+  </marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
+  </marker>
+  <marker id="diamond" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+    <path d="M 0 5 L 7 0 L 14 5 L 7 10 z" fill="#334155"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1100" height="825" fill="#FFFFFF"/>
+<text x="70.0" y="40.3" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="start">Arquitectura por Capas — Viajes Aventura</text>
+<text x="70.0" y="61.2" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start">Distribución de responsabilidades coherente con el código Python en inglés y mensajes al usuario en español</text>
+<rect x="60.0" y="90.0" width="980.0" height="115.0" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+<rect x="60.0" y="90.0" width="980.0" height="32.0" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="550.0" y="110.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1E3A8A" text-anchor="middle">1. Capa de Presentación (src/presentation)</text>
+<rect x="90.0" y="136.0" width="245.0" height="52.0" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+<text x="212.5" y="158.3" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">ConsoleApplication</text>
+<text x="212.5" y="173.3" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">(main_menu.py — Admin y Cliente)</text>
+<rect x="360.0" y="136.0" width="245.0" height="52.0" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+<text x="482.5" y="158.3" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Console UI Helpers</text>
+<text x="482.5" y="173.3" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">(console_ui.py — Tablas e Inputs)</text>
+<text x="640.0" y="157.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Responsabilidad:</text>
+<text x="640.0" y="173.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Recibe entradas y muestra resultados en español. Nunca importa ni invoca DAOs ni SQL.</text>
+<rect x="60.0" y="245.0" width="980.0" height="120.0" rx="6" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5"/>
+<rect x="60.0" y="245.0" width="980.0" height="32.0" rx="6" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5"/>
+<text x="550.0" y="265.6" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#14532D" text-anchor="middle">2. Capa de Servicio / Negocio (src/services)</text>
+<rect x="85.0" y="293.0" width="120.0" height="52.0" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="1.4"/>
+<text x="145.0" y="315.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">AuthService &amp;</text>
+<text x="145.0" y="330.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">RBAC Guards</text>
+<rect x="218.0" y="293.0" width="130.0" height="52.0" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="1.4"/>
+<text x="283.0" y="315.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">DestinationService</text>
+<text x="283.0" y="330.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">(Hito 1)</text>
+<rect x="360.0" y="293.0" width="125.0" height="52.0" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="1.4"/>
+<text x="422.5" y="315.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">PackageService</text>
+<text x="422.5" y="330.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">(Hito 2)</text>
+<rect x="498.0" y="293.0" width="165.0" height="52.0" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="1.4"/>
+<text x="580.5" y="315.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">ReservationService &amp;</text>
+<text x="580.5" y="330.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">TripProgressService (Hito 3)</text>
+<text x="685.0" y="314.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Responsabilidad:</text>
+<text x="685.0" y="330.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Coordina casos de uso, comprueba usuario autenticado y permisos por rol (&#x27;admin&#x27;/&#x27;client&#x27;) y aplica reglas de negocio.</text>
+<rect x="60.0" y="405.0" width="980.0" height="110.0" rx="6" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/>
+<rect x="60.0" y="405.0" width="980.0" height="32.0" rx="6" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/>
+<text x="550.0" y="425.6" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#78350F" text-anchor="middle">3. Capa de Dominio — Entidades POO (src/domain)</text>
+<rect x="85.0" y="451.0" width="578.0" height="46.0" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.4"/>
+<text x="374.0" y="477.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="middle">User | Destination | TravelPackage | ItineraryStop | PackageDeparture | Reservation | Passenger | TripProgress | Security</text>
+<text x="685.0" y="470.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Responsabilidad:</text>
+<text x="685.0" y="486.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Representa las entidades de la agencia, protege sus invariantes válidos e implementa hashing PBKDF2-HMAC-SHA256.</text>
+<rect x="60.0" y="555.0" width="980.0" height="115.0" rx="6" fill="#F8FAFC" stroke="#334155" stroke-width="1.5"/>
+<rect x="60.0" y="555.0" width="980.0" height="32.0" rx="6" fill="#F8FAFC" stroke="#334155" stroke-width="1.5"/>
+<text x="550.0" y="575.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="middle">4. Capa de Persistencia (src/persistence)</text>
+<rect x="85.0" y="601.0" width="180.0" height="52.0" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="175.0" y="623.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Connection Manager</text>
+<text x="175.0" y="638.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">(connection.py — .env)</text>
+<rect x="280.0" y="601.0" width="180.0" height="52.0" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="370.0" y="623.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Database Initializer</text>
+<text x="370.0" y="638.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">(database.py — 8 tablas v2)</text>
+<rect x="475.0" y="601.0" width="188.0" height="52.0" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="569.0" y="623.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Parameterized DAOs</text>
+<text x="569.0" y="638.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">(User, Destination, Package, Reservation, TripProgress)</text>
+<text x="685.0" y="622.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Responsabilidad:</text>
+<text x="685.0" y="638.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Obtiene conexiones desde .env y ejecuta SQL parametrizado atómico en SQLite y MySQL.</text>
+<rect x="380.0" y="722.0" width="340.0" height="46.0" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+<ellipse cx="550.0" cy="768.0" rx="170.0" ry="12" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+<ellipse cx="550.0" cy="722.0" rx="170.0" ry="12" fill="#CBD5E1" stroke="#1E293B" stroke-width="1.5"/>
+<text x="550.0" y="751.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">Base de Datos Relacional (SQLite / MySQL)</text>
+<path d="M 334.4 205.0 L 334.4 245.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 334.4 365.0 L 334.4 405.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 569.6 365.0 L 569.6 555.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 550.0 670.0 L 550.0 710.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>
