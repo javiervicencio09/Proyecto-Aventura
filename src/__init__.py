@@ -1,4 +1,4 @@
 """
-Paquete principal del código fuente de Viajes Aventura.
+Source Root Package for Viajes Aventura.
+Layered Architecture: presentation -> services -> domain / persistence.
 """
-
