@@ -1,7 +1,7 @@
 -- ==============================================================================
--- MODELO FÍSICO v2 - MySQL / MariaDB
--- Sistema: Viajes Aventura (TI3021 - Sprint 2)
--- Cubre los 3 Hitos: Destinos, Paquetes/Salidas e Itinerario, Reservas/Avance
+-- PHYSICAL DATABASE MODEL v2 - MySQL / MariaDB
+-- System: Viajes Aventura (TI3021 - Unit 4)
+-- Convention: SQL and identifiers in English; roles strictly 'admin' and 'client'
 -- ==============================================================================
 
 CREATE DATABASE IF NOT EXISTS viajes_aventura
@@ -10,20 +10,21 @@ CREATE DATABASE IF NOT EXISTS viajes_aventura
 
 USE viajes_aventura;
 
--- 1. Usuarios del sistema (Administradores, Operadores y Clientes)
+-- 1. System Users (Administrators and Clients)
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     full_name VARCHAR(120) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    role ENUM('admin', 'cliente', 'operador') NOT NULL,
+    role ENUM('admin', 'client') NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 2. Hito 1: Destinos turísticos (Tabla maestra reutilizable con retiro lógico)
+-- 2. Milestone 1: Tourist Destinations (Reusable master table with logical retirement)
 CREATE TABLE IF NOT EXISTS destinations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(120) NOT NULL UNIQUE,
+    country VARCHAR(80) NOT NULL,
     description TEXT,
     base_cost DECIMAL(10,2) NOT NULL,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
@@ -31,7 +32,7 @@ CREATE TABLE IF NOT EXISTS destinations (
     CONSTRAINT chk_dest_active CHECK (is_active IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 3. Hito 2: Paquetes turísticos (Definición maestra de circuito e itinerario)
+-- 3. Milestone 2: Travel Packages (Circuit definition)
 CREATE TABLE IF NOT EXISTS packages (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(120) NOT NULL,
@@ -42,7 +43,7 @@ CREATE TABLE IF NOT EXISTS packages (
     CONSTRAINT chk_pkg_active CHECK (is_active IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 4. Hito 2: Paradas del itinerario de cada paquete con orden de visita
+-- 4. Milestone 2: Ordered Itinerary Stops per Package
 CREATE TABLE IF NOT EXISTS package_destinations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     package_id INT NOT NULL,
@@ -51,10 +52,11 @@ CREATE TABLE IF NOT EXISTS package_destinations (
     CONSTRAINT fk_pd_package FOREIGN KEY (package_id) REFERENCES packages (id) ON DELETE CASCADE,
     CONSTRAINT fk_pd_destination FOREIGN KEY (destination_id) REFERENCES destinations (id) ON DELETE RESTRICT,
     CONSTRAINT chk_pd_order CHECK (visit_order >= 1),
-    CONSTRAINT uq_pd_package_order UNIQUE (package_id, visit_order)
+    CONSTRAINT uq_pd_package_order UNIQUE (package_id, visit_order),
+    CONSTRAINT uq_pd_package_dest UNIQUE (package_id, destination_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 5. Hito 2: Salidas programadas por fecha (cupos y precios independientes por fecha)
+-- 5. Milestone 2: Scheduled Package Departures (Independent dates, prices, and slots)
 CREATE TABLE IF NOT EXISTS package_departures (
     id INT AUTO_INCREMENT PRIMARY KEY,
     package_id INT NOT NULL,
@@ -63,14 +65,15 @@ CREATE TABLE IF NOT EXISTS package_departures (
     price DECIMAL(10,2) NOT NULL,
     total_slots INT NOT NULL,
     available_slots INT NOT NULL,
-    status ENUM('abierta', 'cerrada', 'cancelada') NOT NULL DEFAULT 'abierta',
+    status ENUM('open', 'closed', 'cancelled') NOT NULL DEFAULT 'open',
+    INDEX idx_departures_package_dates (package_id, start_date, end_date),
     CONSTRAINT fk_dep_package FOREIGN KEY (package_id) REFERENCES packages (id) ON DELETE RESTRICT,
     CONSTRAINT chk_dep_dates CHECK (end_date >= start_date),
     CONSTRAINT chk_dep_price CHECK (price > 0),
     CONSTRAINT chk_dep_slots CHECK (total_slots > 0 AND available_slots >= 0 AND available_slots <= total_slots)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 6. Hito 3: Reservas realizadas por clientes (con snapshot histórico de condiciones)
+-- 6. Milestone 3: Reservations (Preserves contracted price and itinerary snapshot)
 CREATE TABLE IF NOT EXISTS reservations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -81,7 +84,8 @@ CREATE TABLE IF NOT EXISTS reservations (
     unit_price_snapshot DECIMAL(10,2) NOT NULL,
     total_paid DECIMAL(10,2) NOT NULL,
     itinerary_snapshot TEXT NOT NULL,
-    status ENUM('pendiente', 'confirmada', 'en_curso', 'finalizada', 'cancelada') NOT NULL DEFAULT 'confirmada',
+    status ENUM('pending', 'confirmed', 'in_progress', 'completed', 'cancelled') NOT NULL DEFAULT 'confirmed',
+    INDEX idx_reservations_user (user_id, status),
     CONSTRAINT fk_res_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT,
     CONSTRAINT fk_res_departure FOREIGN KEY (departure_id) REFERENCES package_departures (id) ON DELETE RESTRICT,
     CONSTRAINT fk_res_responsible FOREIGN KEY (responsible_user_id) REFERENCES users (id) ON DELETE SET NULL,
@@ -90,35 +94,31 @@ CREATE TABLE IF NOT EXISTS reservations (
     CONSTRAINT chk_res_total CHECK (total_paid >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 7. Hito 3: Pasajeros asociados a cada reserva (1 reserva -> 1..N pasajeros)
+-- 7. Milestone 3: Passengers Associated with Each Reservation (1..N)
 CREATE TABLE IF NOT EXISTS reservation_passengers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     reservation_id INT NOT NULL,
     full_name VARCHAR(120) NOT NULL,
     document_id VARCHAR(30) NOT NULL,
-    travel_status ENUM('pendiente', 'viajando', 'finalizado', 'cancelado') NOT NULL DEFAULT 'pendiente',
+    travel_status ENUM('pending', 'traveling', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
+    INDEX idx_passengers_status (travel_status),
     CONSTRAINT fk_rp_reservation FOREIGN KEY (reservation_id) REFERENCES reservations (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 8. Hito 3: Seguimiento del avance por etapa del viaje y pasajero
+-- 8. Milestone 3: Stage-by-Stage Trip Progress per Passenger
 CREATE TABLE IF NOT EXISTS trip_progress (
     id INT AUTO_INCREMENT PRIMARY KEY,
     reservation_id INT NOT NULL,
     passenger_id INT NOT NULL,
     package_destination_id INT NOT NULL,
-    stage_status ENUM('pendiente', 'en_curso', 'completada') NOT NULL DEFAULT 'pendiente',
+    stage_status ENUM('pending', 'in_progress', 'completed') NOT NULL DEFAULT 'pending',
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_by_user_id INT NOT NULL,
     notes TEXT,
+    INDEX idx_progress_passenger (passenger_id, stage_status),
     CONSTRAINT fk_tp_reservation FOREIGN KEY (reservation_id) REFERENCES reservations (id) ON DELETE CASCADE,
     CONSTRAINT fk_tp_passenger FOREIGN KEY (passenger_id) REFERENCES reservation_passengers (id) ON DELETE CASCADE,
     CONSTRAINT fk_tp_pkg_dest FOREIGN KEY (package_destination_id) REFERENCES package_destinations (id) ON DELETE RESTRICT,
     CONSTRAINT fk_tp_updated_by FOREIGN KEY (updated_by_user_id) REFERENCES users (id) ON DELETE RESTRICT,
     CONSTRAINT uq_tp_pax_stage UNIQUE (passenger_id, package_destination_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Índices para consultas frecuentes de disponibilidad e historial
-CREATE INDEX idx_departures_package_dates ON package_departures (package_id, start_date, end_date);
-CREATE INDEX idx_reservations_user ON reservations (user_id, status);
-CREATE INDEX idx_passengers_status ON reservation_passengers (travel_status);
-CREATE INDEX idx_progress_passenger ON trip_progress (passenger_id, stage_status);
