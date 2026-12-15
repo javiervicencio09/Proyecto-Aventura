@@ -1,14 +1,8 @@
-"""
-Domain Entity: User.
-Domain Layer.
-Supports strictly the two roles of the system: 'admin' and 'client'.
-"""
 from dataclasses import dataclass
 from typing import Optional
 from .security import validate_email_format, verify_password as check_password_hash
 
 VALID_ROLES = ("admin", "client")
-
 
 @dataclass
 class User:
@@ -42,10 +36,8 @@ class User:
         return check_password_hash(plain_password, self.password_hash)
 
     def is_admin(self) -> bool:
-        """Returns True if the user holds Administrator privileges."""
         return self.role == "admin"
 
     @property
     def role_label(self) -> str:
-        """Spanish label for user-facing display."""
         return "ADMINISTRADOR" if self.is_admin() else "CLIENTE"

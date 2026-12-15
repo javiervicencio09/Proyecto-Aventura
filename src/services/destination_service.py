@@ -1,13 +1,8 @@
-"""
-Destination Management Service (DestinationService - Milestone 1).
-Service Layer.
-"""
 from typing import Any, Dict, List, Optional
 from ..domain.destination import Destination
 from ..domain.user import User
 from ..persistence.daos.destination_dao import DestinationDAO
 from .authorization import require_admin
-
 
 class DestinationService:
     """Implements Milestone 1 business rules and CRUD operations for tourist destinations."""
@@ -56,24 +51,20 @@ class DestinationService:
         return destination
 
     def list_destinations(self, only_active: bool = True) -> List[Destination]:
-        """Lists active or all destinations mapped to domain entities."""
         rows = self.destination_dao.list_active() if only_active else self.destination_dao.list_all()
         return [self._map_destination(row) for row in rows]
 
     def get_destination(self, destination_id: int) -> Optional[Destination]:
-        """Fetches a single destination by ID."""
         row = self.destination_dao.find_by_id(destination_id)
         return self._map_destination(row) if row else None
 
     def search_destinations(self, term: str, only_active: bool = False) -> List[Destination]:
-        """Searches destinations matching name, country, or description."""
         if not term or not term.strip():
             return self.list_destinations(only_active=only_active)
         rows = self.destination_dao.search_by_term(term, only_active=only_active)
         return [self._map_destination(row) for row in rows]
 
     def count_associated_packages(self, destination_id: int) -> int:
-        """Returns how many packages reference this destination in their itinerary."""
         return self.destination_dao.count_associated_packages(destination_id)
 
     def update_destination(

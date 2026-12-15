@@ -1,9 +1,3 @@
-"""
-Trip Progress Data Access Object (TripProgressDAO - Milestone 3).
-Persistence Layer.
-Manages stage-by-stage trip progress updates, automatic status synchronization,
-and passenger reports filtered by package, period, and travel status.
-"""
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from ..connection import (
@@ -12,7 +6,6 @@ from ..connection import (
     open_connection,
     sql_placeholder,
 )
-
 
 class TripProgressDAO:
     """Parameterized access for 'trip_progress' and Milestone 3 tracking queries."""
@@ -111,7 +104,6 @@ class TripProgressDAO:
             reservation_id = int(curr_dict["reservation_id"])
             passenger_id = int(curr_dict["passenger_id"])
 
-            # 1. Update stage row
             cursor.execute(
                 f"""
                 UPDATE trip_progress
@@ -130,7 +122,6 @@ class TripProgressDAO:
                 ),
             )
 
-            # 2. Compute and update passenger travel_status
             cursor.execute(
                 f"SELECT stage_status FROM trip_progress WHERE passenger_id = {ph}",
                 (passenger_id,),
@@ -151,7 +142,6 @@ class TripProgressDAO:
                 (new_pax_status, passenger_id),
             )
 
-            # 3. Compute and update reservation status + responsible_user_id
             cursor.execute(
                 f"SELECT travel_status FROM reservation_passengers WHERE reservation_id = {ph}",
                 (reservation_id,),

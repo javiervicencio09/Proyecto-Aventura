@@ -1,7 +1,3 @@
-"""
-Travel Package and Scheduled Departure Service (PackageService - Milestone 2).
-Service Layer.
-"""
 from typing import Any, Dict, List, Optional
 from ..domain.destination import Destination
 from ..domain.itinerary_stop import ItineraryStop
@@ -11,7 +7,6 @@ from ..domain.user import User
 from ..persistence.daos.destination_dao import DestinationDAO
 from ..persistence.daos.package_dao import PackageDAO
 from .authorization import require_admin
-
 
 class PackageService:
     """Implements Milestone 2 rules: ordered itineraries (>= 2 destinations) and scheduled departures."""
@@ -138,7 +133,6 @@ class PackageService:
         initial_dep_payload: Optional[Dict[str, Any]] = None
         if start_date and end_date and total_slots is not None:
             dep_price = float(departure_price) if (departure_price is not None and float(departure_price) > 0) else final_base_price
-            # Validate departure fields using domain entity (with temporary package_id=1)
             temp_dep = PackageDeparture(
                 package_id=1,
                 start_date=start_date,
@@ -207,27 +201,22 @@ class PackageService:
         return departure
 
     def list_packages(self, only_active: bool = False) -> List[TravelPackage]:
-        """Lists packages with their ordered stops and scheduled departures."""
         rows = self.package_dao.list_all(only_active=only_active)
         return [self._map_package(row) for row in rows]
 
     def get_package_detail(self, package_id: int) -> Optional[TravelPackage]:
-        """Returns a package with its ordered itinerary stops and all departures."""
         row = self.package_dao.find_by_id(package_id)
         return self._map_package(row) if row else None
 
     def list_available_departures(self, package_id: Optional[int] = None) -> List[PackageDeparture]:
-        """Lists all open departures with available slots > 0."""
         rows = self.package_dao.list_departures(package_id=package_id, only_available=True)
         return [self._map_departure(row) for row in rows]
 
     def list_departures_by_package(self, package_id: int) -> List[PackageDeparture]:
-        """Lists all departures (open, closed, cancelled) for a specific package."""
         rows = self.package_dao.list_departures(package_id=package_id, only_available=False)
         return [self._map_departure(row) for row in rows]
 
     def get_departure_detail(self, departure_id: int) -> Optional[PackageDeparture]:
-        """Fetches a single scheduled departure with its package name and itinerary summary."""
         row = self.package_dao.find_departure_by_id(departure_id)
         if not row:
             return None

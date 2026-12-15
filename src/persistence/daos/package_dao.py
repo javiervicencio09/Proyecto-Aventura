@@ -1,7 +1,3 @@
-"""
-Package and Scheduled Departure Data Access Object (PackageDAO - Milestone 2).
-Persistence Layer.
-"""
 from typing import Any, Dict, List, Optional
 from ..connection import (
     DATABASE_ERRORS,
@@ -9,7 +5,6 @@ from ..connection import (
     open_connection,
     sql_placeholder,
 )
-
 
 class PackageDAO:
     """Parameterized access for 'packages', 'package_destinations', and 'package_departures'."""

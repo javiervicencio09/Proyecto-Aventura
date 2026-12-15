@@ -1,11 +1,3 @@
-"""
-Security and Cryptography Utilities.
-Domain Layer.
-
-Implements secure password hashing using PBKDF2-HMAC-SHA256 with random 16-byte
-cryptographic salts via Python's official standard libraries (hashlib, secrets).
-All user-facing validation messages are returned in Spanish.
-"""
 import hashlib
 import re
 import secrets
@@ -13,7 +5,6 @@ from typing import Tuple
 
 PBKDF2_ITERATIONS = 100_000
 HASH_ALGORITHM = "sha256"
-
 
 def hash_password(password: str) -> str:
     """
@@ -31,7 +22,6 @@ def hash_password(password: str) -> str:
         PBKDF2_ITERATIONS,
     )
     return f"pbkdf2:{HASH_ALGORITHM}:{PBKDF2_ITERATIONS}${salt.hex()}${derived_key.hex()}"
-
 
 def verify_password(password: str, password_hash: str) -> bool:
     """
@@ -60,14 +50,11 @@ def verify_password(password: str, password_hash: str) -> bool:
     except Exception:
         return False
 
-
 def validate_email_format(email: str) -> bool:
-    """Validates standard email format."""
     if not email:
         return False
     pattern = r"^[\w\.-]+@([\w-]+\.)+[\w-]{2,10}$"
     return bool(re.match(pattern, email.strip()))
-
 
 def validate_password_strength(password: str) -> Tuple[bool, str]:
     """

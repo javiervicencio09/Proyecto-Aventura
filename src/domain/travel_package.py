@@ -1,14 +1,8 @@
-"""
-Domain Entity: TravelPackage (packages - Milestone 2).
-Domain Layer.
-Combines at least two destinations in an explicit visit order and offers scheduled departures.
-"""
 from dataclasses import dataclass, field
 from typing import List, Optional
 from .destination import Destination
 from .itinerary_stop import ItineraryStop
 from .package_departure import PackageDeparture
-
 
 @dataclass
 class TravelPackage:
@@ -60,11 +54,9 @@ class TravelPackage:
         return stop
 
     def get_itinerary(self) -> List[ItineraryStop]:
-        """Returns the ordered list of itinerary stops."""
         return sorted(self.stops, key=lambda s: s.visit_order)
 
     def calculate_base_price(self) -> float:
-        """Computes the base price as the sum of base costs of its itinerary stops."""
         return sum(stop.base_cost for stop in self.stops)
 
     def validate_itinerary(self) -> None:
@@ -93,7 +85,6 @@ class TravelPackage:
 
     @property
     def total_available_slots(self) -> int:
-        """Total available slots across all open departures of this package."""
         return sum(d.available_slots for d in self.departures if d.status == "open")
 
     @property

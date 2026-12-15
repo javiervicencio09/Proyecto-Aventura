@@ -1,7 +1,3 @@
-"""
-Main Entry Point for the Viajes Aventura System.
-Initializes the Persistence Layer and delegates execution to the Presentation Layer.
-"""
 import os
 import sys
 
@@ -10,7 +6,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from src.persistence.connection import DatabaseConnectionError, get_engine
 from src.persistence.database import initialize_database, seed_initial_data
 from src.presentation.main_menu import start_application
-
 
 def main() -> None:
     print("Iniciando Sistema Viajes Aventura...")
@@ -34,7 +29,6 @@ def main() -> None:
     except KeyboardInterrupt:
         print("\n\nAplicación finalizada por el usuario.")
         sys.exit(0)
-
 
 if __name__ == "__main__":
     main()

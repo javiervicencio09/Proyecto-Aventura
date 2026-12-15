@@ -1,10 +1,3 @@
-"""
-Database Connection Manager.
-Persistence Layer.
-
-Centralizes database connection handling for both SQLite and MySQL, reading
-sensitive configuration exclusively from environment variables (.env).
-"""
 import os
 import sqlite3
 from pathlib import Path
@@ -25,16 +18,12 @@ except ImportError:
     INTEGRITY_ERRORS = (sqlite3.IntegrityError,)
     DATABASE_ERRORS = (sqlite3.Error,)
 
-
 class DatabaseConnectionError(Exception):
     """Raised when a connection to the configured database engine cannot be established."""
     pass
 
-
 def get_engine() -> str:
-    """Returns the configured database engine ('sqlite' or 'mysql'). Defaults to 'sqlite'."""
     return os.getenv("DB_ENGINE", "sqlite").strip().lower()
-
 
 def sql_placeholder() -> str:
     """
@@ -44,7 +33,6 @@ def sql_placeholder() -> str:
     """
     return "?" if get_engine() == "sqlite" else "%s"
 
-
 def get_sqlite_path() -> str:
     """Computes the absolute path to the SQLite database file inside the project root."""
     db_name = os.getenv("DB_NAME", "viajes_aventura.db").strip()
@@ -52,7 +40,6 @@ def get_sqlite_path() -> str:
     if not path.is_absolute():
         path = PROJECT_ROOT / path
     return str(path)
-
 
 def open_connection() -> Any:
     """Opens and returns a new database connection for the configured engine."""
@@ -95,9 +82,7 @@ def open_connection() -> Any:
         f"Motor de base de datos no reconocido: '{engine}'. Configure 'sqlite' o 'mysql' en su archivo .env."
     )
 
-
 def close_connection(conn: Any) -> None:
-    """Safely closes an open database connection."""
     if conn is not None:
         try:
             conn.close()

@@ -1,8 +1,3 @@
-"""
-Domain Entity: TripProgress (trip_progress - Milestone 3).
-Domain Layer.
-Tracks a passenger's stage-by-stage progress across the package itinerary.
-"""
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
@@ -14,7 +9,6 @@ STAGE_STATUS_LABELS = {
     "in_progress": "EN CURSO",
     "completed": "COMPLETADA",
 }
-
 
 @dataclass
 class TripProgress:

@@ -1,10 +1,5 @@
-"""
-Domain Entity: Destination (Milestone 1 - Master Table).
-Domain Layer.
-"""
 from dataclasses import dataclass
 from typing import Optional
-
 
 @dataclass
 class Destination:
@@ -36,14 +31,11 @@ class Destination:
             raise ValueError("El costo base del destino debe ser mayor a 0.")
 
     def retire(self) -> None:
-        """Retires the destination from future packages while preserving historical records."""
         self.is_active = False
 
     def reactivate(self) -> None:
-        """Re-enables a previously retired destination."""
         self.is_active = True
 
     @property
     def status_label(self) -> str:
-        """Spanish status label for user-facing output."""
         return "ACTIVO" if self.is_active else "RETIRADO"

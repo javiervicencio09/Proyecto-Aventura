@@ -1,7 +1,3 @@
-"""
-Reservation Management Service (ReservationService - Milestone 3).
-Service Layer.
-"""
 from typing import Any, Dict, List, Optional
 from ..domain.passenger import Passenger
 from ..domain.reservation import Reservation
@@ -12,7 +8,6 @@ from ..persistence.daos.reservation_dao import ReservationDAO
 from ..persistence.daos.trip_progress_dao import TripProgressDAO
 from ..persistence.daos.user_dao import UserDAO
 from .authorization import require_admin, require_authenticated, require_owner_or_admin
-
 
 class ReservationService:
     """
@@ -134,13 +129,11 @@ class ReservationService:
         return created
 
     def list_my_reservations(self, actor: User) -> List[Reservation]:
-        """Returns reservations strictly filtered to the authenticated client."""
         user = require_authenticated(actor)
         rows = self.reservation_dao.list_by_user(int(user.id))
         return [self._map_reservation(row, include_progress=False) for row in rows]
 
     def list_all_reservations(self, actor: User) -> List[Reservation]:
-        """Returns all reservations across the agency. Requires Administrator role."""
         require_admin(actor)
         rows = self.reservation_dao.list_all()
         return [self._map_reservation(row, include_progress=False) for row in rows]
@@ -169,7 +162,6 @@ class ReservationService:
             raise ValueError(f"No existe una reserva con ID {reservation_id}.")
 
         require_owner_or_admin(actor, int(row["user_id"]))
-        # Validate cancellation state transitions via domain entity
         reservation = self._map_reservation(row, include_progress=False)
         reservation.cancel()
 
