@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="760" viewBox="0 0 1220 760">
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="705" viewBox="0 0 1220 705">
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
@@ -13,32 +13,34 @@
     <path d="M 0 5 L 7 0 L 14 5 L 7 10 z" fill="#334155"/>
   </marker>
 </defs>
-<rect x="0" y="0" width="1220" height="760" fill="#FFFFFF"/>
-<text x="50.0" y="40.3" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="start">Diagrama UML de Casos de Uso — Viajes Aventura</text>
-<text x="50.0" y="61.2" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start">Funcionalidades integradas de los tres hitos para Administrador y Cliente dentro del límite del sistema</text>
+<rect x="0" y="0" width="1220" height="705" fill="#FFFFFF"/>
+<text x="50.0" y="37.3" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="start">Diagrama UML de Casos de Uso — Viajes Aventura</text>
+<text x="50.0" y="65.2" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start">Funcionalidades integradas de los tres hitos para Administrador y Cliente dentro del límite del sistema</text>
 <rect x="250.0" y="85.0" width="720.0" height="575.0" rx="6" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
 <rect x="250.0" y="85.0" width="720.0" height="44.0" rx="6" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
 <text x="610.0" y="103.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="middle">Viajes Aventura</text>
 <text x="610.0" y="119.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="middle">(Sistema de Gestión Turística)</text>
 <ellipse cx="610.0" cy="173.0" rx="120.0" ry="23.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
 <text x="610.0" y="176.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="middle">Iniciar sesión segura</text>
-<ellipse cx="610.0" cy="238.0" rx="120.0" ry="23.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
-<text x="610.0" y="241.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Consultar catálogo de salidas y cupos</text>
-<ellipse cx="420.0" cy="322.0" rx="125.0" ry="27.0" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
-<text x="420.0" y="318.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Gestionar destinos</text>
-<text x="420.0" y="333.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">(registrar, editar, retirar o eliminar)</text>
-<ellipse cx="420.0" cy="394.0" rx="125.0" ry="27.0" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
-<text x="420.0" y="390.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Preparar paquetes con</text>
-<text x="420.0" y="405.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">orden de visita (&gt;= 2 destinos)</text>
-<ellipse cx="420.0" cy="466.0" rx="125.0" ry="27.0" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
-<text x="420.0" y="462.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Programar salidas por fecha,</text>
-<text x="420.0" y="477.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">precio y cupos</text>
-<ellipse cx="420.0" cy="538.0" rx="125.0" ry="27.0" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
-<text x="420.0" y="534.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Registrar avance por</text>
-<text x="420.0" y="549.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">etapas del viaje</text>
-<ellipse cx="420.0" cy="610.0" rx="125.0" ry="27.0" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
-<text x="420.0" y="606.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Consultar pasajeros por</text>
-<text x="420.0" y="621.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">paquete, período y estado</text>
+<ellipse cx="610.0" cy="238.0" rx="130.0" ry="27.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+<text x="610.0" y="234.3" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Consultar catálogo</text>
+<text x="610.0" y="249.3" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">de salidas y cupos</text>
+<ellipse cx="420.0" cy="317.0" rx="125.0" ry="32.0" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
+<text x="420.0" y="305.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Gestionar destinos</text>
+<text x="420.0" y="320.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">(registrar, editar,</text>
+<text x="420.0" y="335.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">retirar o eliminar)</text>
+<ellipse cx="420.0" cy="390.0" rx="125.0" ry="27.0" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
+<text x="420.0" y="386.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Preparar paquetes con</text>
+<text x="420.0" y="401.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">orden de visita (&gt;= 2 destinos)</text>
+<ellipse cx="420.0" cy="458.0" rx="125.0" ry="27.0" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
+<text x="420.0" y="454.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Programar salidas por fecha,</text>
+<text x="420.0" y="469.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">precio y cupos</text>
+<ellipse cx="420.0" cy="526.0" rx="125.0" ry="27.0" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
+<text x="420.0" y="522.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Registrar avance por</text>
+<text x="420.0" y="537.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">etapas del viaje</text>
+<ellipse cx="420.0" cy="594.0" rx="125.0" ry="27.0" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
+<text x="420.0" y="590.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Consultar pasajeros por</text>
+<text x="420.0" y="605.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">paquete, período y estado</text>
 <ellipse cx="800.0" cy="331.0" rx="125.0" ry="26.0" fill="#F0FDF4" stroke="#166534" stroke-width="1.5"/>
 <text x="800.0" y="334.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Registrarse como cliente</text>
 <ellipse cx="800.0" cy="417.0" rx="125.0" ry="27.0" fill="#F0FDF4" stroke="#166534" stroke-width="1.5"/>
@@ -62,14 +64,14 @@
 <line x1="1112.5" y1="390.0" x2="1129.0" y2="418.0" stroke="#1E293B" stroke-width="2"/>
 <text x="1112.5" y="436.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">Cliente</text>
 <path d="M 130.0 375.0 L 490.0 173.0" fill="none" stroke="#334155" stroke-width="1.4"/>
-<path d="M 130.0 375.0 L 490.0 238.0" fill="none" stroke="#334155" stroke-width="1.4"/>
-<path d="M 130.0 375.0 L 295.0 322.0" fill="none" stroke="#1E3A8A" stroke-width="1.4"/>
-<path d="M 130.0 375.0 L 295.0 394.0" fill="none" stroke="#1E3A8A" stroke-width="1.4"/>
-<path d="M 130.0 375.0 L 295.0 466.0" fill="none" stroke="#1E3A8A" stroke-width="1.4"/>
-<path d="M 130.0 375.0 L 295.0 538.0" fill="none" stroke="#1E3A8A" stroke-width="1.4"/>
-<path d="M 130.0 375.0 L 295.0 610.0" fill="none" stroke="#1E3A8A" stroke-width="1.4"/>
+<path d="M 130.0 375.0 L 480.0 238.0" fill="none" stroke="#334155" stroke-width="1.4"/>
+<path d="M 130.0 375.0 L 295.0 317.0" fill="none" stroke="#1E3A8A" stroke-width="1.4"/>
+<path d="M 130.0 375.0 L 295.0 390.0" fill="none" stroke="#1E3A8A" stroke-width="1.4"/>
+<path d="M 130.0 375.0 L 295.0 458.0" fill="none" stroke="#1E3A8A" stroke-width="1.4"/>
+<path d="M 130.0 375.0 L 295.0 526.0" fill="none" stroke="#1E3A8A" stroke-width="1.4"/>
+<path d="M 130.0 375.0 L 295.0 594.0" fill="none" stroke="#1E3A8A" stroke-width="1.4"/>
 <path d="M 1090.0 375.0 L 730.0 173.0" fill="none" stroke="#334155" stroke-width="1.4"/>
-<path d="M 1090.0 375.0 L 730.0 238.0" fill="none" stroke="#334155" stroke-width="1.4"/>
+<path d="M 1090.0 375.0 L 740.0 238.0" fill="none" stroke="#334155" stroke-width="1.4"/>
 <path d="M 1090.0 375.0 L 925.0 331.0" fill="none" stroke="#166534" stroke-width="1.4"/>
 <path d="M 1090.0 375.0 L 925.0 417.0" fill="none" stroke="#166534" stroke-width="1.4"/>
 <path d="M 1090.0 375.0 L 925.0 503.0" fill="none" stroke="#166534" stroke-width="1.4"/>
