@@ -122,6 +122,11 @@ Todas las entregas de diseño, código y documentación posteriores al Sprint 2 
 | **VA-13** | `feature/va-13-trip-progress-and-history` | `f438bd1` | `350c0b3` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/6 |
 | **VA-14** | `fix/va-14-quality-tests-bugfixes-and-ai-audit` | `0fc30ef` | `5de6c4f` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/7 |
 | **VA-15** | `docs/va-15-align-docs-models-and-technical-report` | `f70830e` | `9e1cb7b` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/8 |
+| **VA-15** | `docs/va-15-complete-technical-report` | `029e6bb` | `bbace75` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/9 |
+| **VA-14** | `fix/va-14-mysql-slot-closing-order` | `f0f0fe0` | `1f7d458` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/10 |
+| **VA-15** | `docs/va-15-env-example-wampserver` | `278917e` | `819ece2` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/11 |
+| **VA-14** | `fix/va-14-clean-unnecessary-comments` | `76792cb` | `062bcc1` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/12 |
+| **VA-15** | `fix/va-15-fix-diagram-layout-and-svg` | `21afdda` | `b7cbb6d` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/13 |
 
 - **Resultado comprobado:** El historial de `main` conserva íntegra la trazabilidad de cada historia de Jira mediante commits de fusión verificables en GitHub (`Commits` y `Pull Requests` cerrados/merged).
 
@@ -148,7 +153,7 @@ Todas las entregas de diseño, código y documentación posteriores al Sprint 2 
 - **Dependencias ([`requirements.txt`](../requirements.txt)):** `python-dotenv>=1.0.0`, `PyMySQL>=1.1.0` (sobre Python 3.10+ y librerías estándar oficiales `hashlib`, `secrets`, `sqlite3`, `unittest`).
 - **Preparación y ejecución reproducible (SQLite y MySQL):**
   1. Clonar el repositorio e instalar dependencias: `pip install -r requirements.txt`.
-  2. Copiar plantilla de entorno: `copy .env.example .env` y seleccionar el motor (`DB_ENGINE=sqlite` con `DB_NAME=viajes_aventura.db`, o `DB_ENGINE=mysql` cargando [`docs/sql/schema_mysql.sql`](./sql/schema_mysql.sql) en XAMPP/MySQL).
+  2. Copiar plantilla de entorno: `copy .env.example .env` y seleccionar el motor (`DB_ENGINE=sqlite` con `DB_NAME=viajes_aventura.db`, o `DB_ENGINE=mysql` cargando [`docs/sql/schema_mysql.sql`](./sql/schema_mysql.sql) en WampServer/XAMPP MySQL).
   3. Ejecutar la suite automatizada de pruebas por capas: `python -m unittest tests/test_layers.py -v` (**Resultado verificado en `main`: `Ran 9 tests ... OK`**).
   4. Iniciar el sistema interactivo en consola: `python main.py` (guía completa de demostración y credenciales semilla en [`README.md`](../README.md)).
 
