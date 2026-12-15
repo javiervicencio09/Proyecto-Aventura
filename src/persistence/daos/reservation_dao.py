@@ -67,14 +67,14 @@ class ReservationDAO:
                     f"y solo quedan {dep['available_slots']} disponible(s)."
                 )
 
-            # 1. Atomic slot deduction
+            # 1. Atomic slot deduction (status evaluated before mutating available_slots for MySQL compatibility)
             sql_deduct = f"""
                 UPDATE package_departures
-                SET available_slots = available_slots - {ph},
-                    status = CASE
-                        WHEN (available_slots - {ph}) = 0 THEN 'closed'
+                SET status = CASE
+                        WHEN available_slots = {ph} THEN 'closed'
                         ELSE 'open'
-                    END
+                    END,
+                    available_slots = available_slots - {ph}
                 WHERE id = {ph}
                   AND status = 'open'
                   AND available_slots >= {ph}
