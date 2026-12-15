@@ -72,17 +72,58 @@ Implementa las 8 tablas normalizadas con claves primarias, claves foráneas (`ON
 
 ---
 
-## 4. Gestión del Proyecto (Jira, Rol Individual y Flujo Git / GitHub)
+## 4. Gestión del Proyecto (Jira, Backlogs, Cronograma y Pull Requests)
 
-- **Necesidad de la agencia y del proyecto:** Organizar el desarrollo incremental en 3 Sprints asegurando trazabilidad completa entre requerimientos, diseño, código por capas y control de versiones estructurado.
+- **Necesidad de la agencia y del proyecto:** Planificar y ejecutar el desarrollo de manera ágil a lo largo de 4 semanas (Semanas 15 a 18), asegurando trazabilidad verificable entre el levantamiento de requerimientos, los entregables por Sprint, las tarjetas en Jira y el control de versiones en GitHub.
 - **Decisión de gestión:**
-  - **Ejecución individual integral:** El proyecto fue desarrollado de forma individual por **Javier Vicencio Zamora**, asumiendo la responsabilidad completa de arquitectura, modelado (BPMN, UML y BD), implementación por capas, pruebas automatizadas y documentación técnica.
-  - **Organización en Jira (`VA-1` a `VA-15`):** Tablero estructurado en `Por hacer → En progreso → Hecho` cubriendo los tres Sprints:
-    - *Sprint 1 (Hito 1):* `VA-1` (Requerimientos), `VA-2` (Plantilla BDD), `VA-3` (Revisión diseño), `VA-4` (Base proyecto), `VA-5` (Probar SQLite).
-    - *Sprint 2 (Diseño integrado y CRUD):* `VA-6` (Finalizar y validar BD v2), `VA-7` (Tres procesos BPMN), `VA-8` (UML casos de uso), `VA-9` (UML clases y arquitectura), `VA-10` (CRUD de Destinos).
-    - *Sprint 3 (Integración y cierre):* `VA-11` (Paquetes, salidas y reservas), `VA-12` (Autenticación y permisos por rol en servicios), `VA-13` (Seguimiento del viaje e historial), `VA-14` (Pruebas de calidad, corrección de fallos y auditoría IA), `VA-15` (Actualización documental, alineación de modelos e Informe Técnico).
-  - **Protocolo de ramas y Pull Requests en GitHub:** Uso estricto de ramas temáticas con la convención oficial `prefijo/clave-jira-descripcion` (`docs/va-7-...`, `docs/va-8-...`, `docs/va-9-...`, `feature/va-11-...`, `feature/va-12-...`, `feature/va-13-...`, `fix/va-14-...`, `docs/va-15-...`) integradas hacia `main` mediante Pull Requests en GitHub (sin push directo a `main`).
-- **Evidencia del proyecto:** Historial de ramas temáticas (`docs/...`, `feature/...`, `fix/...`), commits atómicos por requerimiento y Pull Requests integrados en https://github.com/javiervicencio09/Proyecto-Aventura/pulls.
+  - **Ejecución individual integral:** El proyecto fue desarrollado íntegramente por **Javier Vicencio Zamora** (`Líder de Proyecto, Analista de Diseño, Desarrollador Backend/CLI, QA y Documentación`), gestionando el tablero ágil en Jira (`Por hacer → En curso → Listo`) y aplicando control de cambios mediante ramas temáticas y Pull Requests hacia `main`.
+
+### 4.1. Product Backlog Priorizado (Trazabilidad Jira `VA-1` a `VA-15`)
+
+| Clave Jira | Historia / Actividad del Product Backlog | Prioridad | Requerimientos Asociados | Sprint | Estado |
+| :---: | :--- | :---: | :--- | :---: | :---: |
+| **VA-1** | Redactar requerimientos funcionales y no funcionales verificables | Alta | `RF-01..RF-14`, `RNF-01..RNF-06` | Sprint 1 | Listo |
+| **VA-2** | Crear plantilla inicial de Base de Datos (v1) | Media | `RNF-03`, `RNF-04` | Sprint 1 | Listo |
+| **VA-3** | Revisar y subir diseño inicial a `docs/` | Media | `RNF-04`, `RNF-05` | Sprint 1 | Listo |
+| **VA-4** | Preparar estructura base del proyecto por capas y `.env` | Media | `RNF-04`, `RNF-05`, `RNF-06` | Sprint 1 | Listo |
+| **VA-5** | Probar conexión repetible con SQLite desde `README.md` | Media | `RNF-03` | Sprint 1 | Listo |
+| **VA-6** | Finalizar y validar Modelo Físico de BD v2 (10 preguntas + scripts) | Alta | `RF-01..RF-13`, `RNF-03` | Sprint 2 | Listo |
+| **VA-7** | Modelar los tres procesos BPMN (Destinos, Paquetes y Reservas) | Media | `RF-01..RF-13` | Sprint 2 | Listo |
+| **VA-8** | Elaborar el UML de Casos de Uso integrado (`admin` y `client`) | Media | `RF-01..RF-13`, `RNF-02` | Sprint 2 | Listo |
+| **VA-9** | Elaborar el UML de Clases en inglés y definir la arquitectura de 4 capas | Alta | `RNF-04`, `RNF-06` | Sprint 2 | Listo |
+| **VA-10** | Implementar el CRUD completo de Destinos con retiro lógico | Alta | `RF-01..RF-04`, `RF-14` | Sprint 2 | Listo |
+| **VA-11** | Completar paquetes (≥ 2 destinos), salidas programadas y reservas multipasajero | Alta | `RF-05..RF-08`, `RF-11`, `RF-12` | Sprint 3 | Listo |
+| **VA-12** | Integrar autenticación `PBKDF2` y permisos por rol en servicios | Alta | `RF-09`, `RF-10`, `RNF-01`, `RNF-02` | Sprint 3 | Listo |
+| **VA-13** | Incorporar seguimiento del viaje por etapas, historial y reporte filtrado | Alta | `RF-12`, `RF-13` | Sprint 3 | Listo |
+| **VA-14** | Ejecutar pruebas de calidad, corregir fallos y documentar auditoría con IA | Alta | `RF-14`, `RNF-01..RNF-06` | Sprint 3 | Listo |
+| **VA-15** | Actualizar documentación, alinear modelos v2 y redactar Informe Técnico | Alta | Trazabilidad integral ES4 | Sprint 3 | Listo |
+
+### 4.2. Sprint Backlog y Cronograma de Entregas (Semanas 15 a 18)
+
+| Iteración | Período | Objetivo del Sprint | Tarjetas Jira | Entregables Verificados |
+| :--- | :---: | :--- | :---: | :--- |
+| **Sprint 1 (Hito 1)** | Semana 15 | Análisis de requerimientos, borrador de BD y base por capas con SQLite. | `VA-1` a `VA-5` | Matriz ERS en `docs/requerimientos.md`, `plantilla BDD.jpg`, `.env.example`, `.gitignore`, conexión SQLite verificada. |
+| **Sprint 2 (Diseño + CRUD)** | Semana 16 | Diseño integrado BPMN/UML/BD v2 y primer CRUD completo por capas. | `VA-6` a `VA-10` | `docs/diagrams/` (`.drawio` + `.svg`), `docs/validacion_bd.md` (10 preguntas), scripts SQLite/MySQL y CRUD de Destinos. |
+| **Sprint 3 (Integración)** | Semanas 17–18 | Integrar paquetes, salidas, reservas multipasajero, RBAC, seguimiento, pruebas e informe. | `VA-11` a `VA-15` | Sistema integrado en inglés (`src/`), UI en español, `9/9` tests OK, bitácora IA/pruebas, 8 PRs fusionados e Informe Técnico. |
+| **Cierre y Defensa** | Semana 18 | Carga final en plataforma AAI y defensa argumentativa individual. | Cierre ES4 | Informe técnico exportado en AAI (antes de 23:00 hrs) y defensa técnica de arquitectura, seguridad, BD y uso de IA. |
+
+### 4.3. Evidencia de Ramas y Pull Requests Fusionados hacia `main`
+
+Todas las entregas de diseño, código y documentación posteriores al Sprint 2 siguieron la convención `prefijo/clave-jira-descripcion` y se integraron a `main` mediante **Pull Requests con merge commit** (sin push directo):
+
+| Tarjeta Jira | Rama Temática | Commit | Merge en `main` | Enlace Directo al Pull Request en GitHub |
+| :---: | :--- | :---: | :---: | :--- |
+| **VA-7** | `docs/va-7-model-bpmn-processes` | `c0378f3` | `551e71b` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/1 |
+| **VA-8** | `docs/va-8-uml-use-cases` | `9889733` | `964d42e` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/2 |
+| **VA-9** | `docs/va-9-uml-classes-and-architecture` | `8ea363d` | `22b6c27` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/3 |
+| **VA-10** | *(Commit previo de CRUD Destinos en `main`)* | `7705cd8` | `7705cd8` | https://github.com/javiervicencio09/Proyecto-Aventura/commit/7705cd8801e1904e7da59bf0477bd069cf63372c |
+| **VA-11** | `feature/va-11-packages-departures-and-reservations` | `d7a809a` | `a3761af` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/4 |
+| **VA-12** | `feature/va-12-auth-and-role-permissions` | `d5c0d3e` | `59639df` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/5 |
+| **VA-13** | `feature/va-13-trip-progress-and-history` | `f438bd1` | `350c0b3` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/6 |
+| **VA-14** | `fix/va-14-quality-tests-bugfixes-and-ai-audit` | `0fc30ef` | `5de6c4f` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/7 |
+| **VA-15** | `docs/va-15-align-docs-models-and-technical-report` | `f70830e` | `9e1cb7b` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/8 |
+
+- **Resultado comprobado:** El historial de `main` conserva íntegra la trazabilidad de cada historia de Jira mediante commits de fusión verificables en GitHub (`Commits` y `Pull Requests` cerrados/merged).
 
 ---
 
@@ -104,9 +145,18 @@ Implementa las 8 tablas normalizadas con claves primarias, claves foráneas (`ON
 ## 6. Entrega Técnica e Instrucciones de Ejecución
 
 - **Repositorio GitHub:** https://github.com/javiervicencio09/Proyecto-Aventura.git
-- **Dependencias ([`requirements.txt`](../requirements.txt)):** `python-dotenv>=1.0.0`, `PyMySQL>=1.1.0` (sobre Python 3.10+).
-- **Preparación y ejecución reproducible:**
+- **Dependencias ([`requirements.txt`](../requirements.txt)):** `python-dotenv>=1.0.0`, `PyMySQL>=1.1.0` (sobre Python 3.10+ y librerías estándar oficiales `hashlib`, `secrets`, `sqlite3`, `unittest`).
+- **Preparación y ejecución reproducible (SQLite y MySQL):**
   1. Clonar el repositorio e instalar dependencias: `pip install -r requirements.txt`.
-  2. Copiar plantilla de entorno: `copy .env.example .env` (configurar `DB_ENGINE=sqlite` o `DB_ENGINE=mysql`).
-  3. Ejecutar pruebas automatizadas: `python -m unittest tests/test_layers.py -v` (`9 tests OK`).
-  4. Iniciar el sistema interactivo: `python main.py` (instrucciones detalladas y credenciales semilla en [`README.md`](../README.md)).
+  2. Copiar plantilla de entorno: `copy .env.example .env` y seleccionar el motor (`DB_ENGINE=sqlite` con `DB_NAME=viajes_aventura.db`, o `DB_ENGINE=mysql` cargando [`docs/sql/schema_mysql.sql`](./sql/schema_mysql.sql) en XAMPP/MySQL).
+  3. Ejecutar la suite automatizada de pruebas por capas: `python -m unittest tests/test_layers.py -v` (**Resultado verificado en `main`: `Ran 9 tests ... OK`**).
+  4. Iniciar el sistema interactivo en consola: `python main.py` (guía completa de demostración y credenciales semilla en [`README.md`](../README.md)).
+
+---
+
+## 7. Referencias Bibliográficas
+
+1. Sánchez Palacio, A. (2025). *ChatGPT y OpenAI: desarrollo y uso de herramientas de inteligencia artificial generativa*. RA-MA Editorial.
+2. Jiménez de Parga, C. (2021). *UML: arquitectura de aplicaciones en Java, C++ y Python* (1st ed.). RA-MA.
+3. Cuevas Álvarez, A. (2016). *Python 3*. RA-MA Editorial.
+4. Python Software Foundation. (2025). *The Python Standard Library: `hashlib`, `secrets`, `sqlite3` y `unittest`*. https://docs.python.org/3/library/
