@@ -39,7 +39,6 @@ from src.services import (
     TripProgressService,
 )
 
-
 class TestViajesAventuraLayers(unittest.TestCase):
     """End-to-end and unit tests across all architectural layers and business rules."""
 
@@ -78,9 +77,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
             except Exception:
                 pass
 
-    # ==========================================================================
-    # 1. PERSISTENCE & SECURITY TESTS
-    # ==========================================================================
     def test_01_persistence_connection_and_v2_tables(self) -> None:
         """Verifies database connection and presence of all 8 Physical Model v2 tables."""
         conn = open_connection()
@@ -125,13 +121,9 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertTrue(validate_email_format("ana.martinez@aventura.cl"))
         self.assertFalse(validate_email_format("correo-invalido"))
 
-        # Strict two-role policy: 'operador' must be rejected
         with self.assertRaises(ValueError):
             User(full_name="Operador Antiguo", email="op@aventura.cl", password_hash=h1, role="operador")
 
-    # ==========================================================================
-    # 2. DOMAIN ENTITIES (POO INVARIANTS & METHODS)
-    # ==========================================================================
     def test_03_domain_entities_validation_and_methods(self) -> None:
         """Verifies domain methods matching UML Class Diagram (retire, deduct_slots, validate_itinerary)."""
         with self.assertRaises(ValueError):
@@ -150,7 +142,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
 
         pkg = TravelPackage(name="Cruce de Lagos", base_price=250000)
         pkg.add_stop(d1, 1)
-        # Single destination must fail validate_itinerary()
         with self.assertRaises(ValueError):
             pkg.validate_itinerary()
         pkg.add_stop(d2, 2)
@@ -185,16 +176,12 @@ class TestViajesAventuraLayers(unittest.TestCase):
                 stage_status="invalid",
             )
 
-    # ==========================================================================
-    # 3. SERVICE LAYER AUTHORIZATION (RBAC)
-    # ==========================================================================
     def test_04_service_layer_enforces_role_permissions(self) -> None:
         """Verifies services reject unauthenticated and unauthorized client requests."""
         self.assertIsNotNone(self.admin_user)
         self.assertIsNotNone(self.client_ana)
         assert self.client_ana is not None
 
-        # Client cannot manage destinations, packages, departures, users, stage updates, or reports
         with self.assertRaises(PermissionDeniedError):
             self.destination_service.create_destination(self.client_ana, "Iquique", "Chile", 130000)
         with self.assertRaises(PermissionDeniedError):
@@ -208,9 +195,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
         with self.assertRaises(PermissionDeniedError):
             self.reservation_service.list_my_reservations(None)  # type: ignore[arg-type]
 
-    # ==========================================================================
-    # 4. MILESTONE 1: DESTINATIONS CRUD & RETIREMENT POLICY
-    # ==========================================================================
     def test_05_milestone1_destinations_crud_and_history_protection(self) -> None:
         """Verifies full CRUD of Destinations, uniqueness, logical retirement, and delete blocking."""
         assert self.admin_user is not None
@@ -225,13 +209,11 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertIsNotNone(created.id)
         assert created.id is not None
 
-        # Duplicate name rejected case-insensitively
         with self.assertRaises(ValueError):
             self.destination_service.create_destination(
                 self.admin_user, unique_name.lower(), "Chile", 120000.0
             )
 
-        # Search and update
         found = self.destination_service.search_destinations("Llanquihue")
         self.assertTrue(any(d.id == created.id for d in found))
 
@@ -246,19 +228,16 @@ class TestViajesAventuraLayers(unittest.TestCase):
                 description="Circuito lacustre actualizado.",
             )
         )
-        # Simulate restart with fresh service instance
         reloaded = DestinationService().get_destination(created.id)
         self.assertIsNotNone(reloaded)
         assert reloaded is not None
         self.assertEqual(reloaded.name, updated_name)
         self.assertEqual(reloaded.base_cost, 165000.0)
 
-        # Retire and reactivate
         self.assertTrue(self.destination_service.retire_destination(self.admin_user, created.id))
         self.assertFalse(self.destination_service.get_destination(created.id).is_active)  # type: ignore[union-attr]
         self.assertTrue(self.destination_service.reactivate_destination(self.admin_user, created.id))
 
-        # Associate with a 2-destination package -> physical deletion must be blocked
         aux_dest = self.destination_service.create_destination(
             self.admin_user, f"Frutillar {uuid.uuid4().hex[:6]}", "Chile", 95000.0
         )
@@ -274,7 +253,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.destination_service.delete_destination(self.admin_user, created.id)
 
-        # Unused destination CAN be physically deleted
         unused = self.destination_service.create_destination(
             self.admin_user, f"Temporal {uuid.uuid4().hex[:6]}", "Chile", 80000.0
         )
@@ -282,18 +260,13 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertTrue(self.destination_service.delete_destination(self.admin_user, unused.id))
         self.assertIsNone(self.destination_service.get_destination(unused.id))
 
-    # ==========================================================================
-    # 5. MILESTONE 2: PACKAGES (>= 2 STOPS) & MULTIPLE DEPARTURES
-    # ==========================================================================
     def test_06_milestone2_package_rules_and_multiple_departures(self) -> None:
         """Verifies >= 2 distinct active destinations rule and independent scheduled departures."""
         assert self.admin_user is not None
 
-        # Only 1 destination -> rejected
         with self.assertRaises(ValueError):
             self.package_service.create_package(self.admin_user, "Paquete Incompleto", [1])
 
-        # Duplicate destination -> rejected
         with self.assertRaises(ValueError):
             self.package_service.create_package(self.admin_user, "Paquete Repetido", [1, 1])
 
@@ -309,9 +282,8 @@ class TestViajesAventuraLayers(unittest.TestCase):
         assert pkg.id is not None
         self.assertEqual(len(pkg.stops), 2)
         self.assertEqual(len(pkg.departures), 1)
-        self.assertEqual(pkg.base_price, 300000.0)  # 120000 + 180000
+        self.assertEqual(pkg.base_price, 300000.0)
 
-        # Schedule a second departure on different dates with different price and capacity
         dep2 = self.package_service.schedule_departure(
             actor=self.admin_user,
             package_id=pkg.id,
@@ -329,9 +301,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertEqual(refreshed.departures[1].total_slots, 12)
         self.assertEqual(refreshed.departures[1].price, 340000.0)
 
-    # ==========================================================================
-    # 6. MILESTONE 3: MINI CHALLENGE (3 SLOTS) & MULTI-PASSENGER ISOLATION
-    # ==========================================================================
     def test_07_milestone3_three_slots_mini_challenge_and_privacy(self) -> None:
         """
         Reproduces the PDF 2 Slide 7 Mini Challenge (departure with 3 slots):
@@ -359,7 +328,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
         dep_id = pkg.departures[0].id
         assert dep_id is not None
 
-        # 1. Ana reserves for 2 passengers -> Confirmed, 1 slot remains
         res_ana = self.reservation_service.create_reservation(
             actor=self.client_ana,
             departure_id=dep_id,
@@ -374,7 +342,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertEqual(dep_after_ana.available_slots, 1)
         self.assertEqual(dep_after_ana.status, "open")
 
-        # 2. Pedro requests 2 passengers -> Rejected, 1 slot still remains
         with self.assertRaises(ValueError):
             self.reservation_service.create_reservation(
                 actor=self.client_pedro,
@@ -388,14 +355,12 @@ class TestViajesAventuraLayers(unittest.TestCase):
         assert dep_after_pedro is not None
         self.assertEqual(dep_after_pedro.available_slots, 1)
 
-        # Pedro cannot view or cancel Ana's reservation
         assert res_ana.id is not None
         with self.assertRaises(PermissionDeniedError):
             self.reservation_service.get_reservation_detail(self.client_pedro, res_ana.id)
         with self.assertRaises(PermissionDeniedError):
             self.reservation_service.cancel_reservation(self.client_pedro, res_ana.id)
 
-        # 3. Sofia requests 1 passenger -> Confirmed, 0 slots remain, departure becomes 'closed'
         res_sofia = self.reservation_service.create_reservation(
             actor=sofia,
             departure_id=dep_id,
@@ -407,7 +372,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertEqual(dep_closed.available_slots, 0)
         self.assertEqual(dep_closed.status, "closed")
 
-        # Cancelling Sofia's reservation restores 1 slot and reopens departure
         assert res_sofia.id is not None
         self.assertTrue(self.reservation_service.cancel_reservation(sofia, res_sofia.id))
         dep_reopened = self.package_service.get_departure_detail(dep_id)
@@ -415,9 +379,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertEqual(dep_reopened.available_slots, 1)
         self.assertEqual(dep_reopened.status, "open")
 
-    # ==========================================================================
-    # 7. HISTORICAL IMMUTABILITY, STAGE TRACKING & FILTERED REPORTS
-    # ==========================================================================
     def test_08_historical_snapshot_and_full_stage_tracking_flow(self) -> None:
         """
         Verifies the complete 4-step Sprint 3 demonstration:
@@ -460,19 +421,16 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertEqual(res.unit_price_snapshot, 240000.0)
         self.assertEqual(len(res.progress_records), 2)
 
-        # Later: modify destination cost and retire second destination
         self.destination_service.update_destination(
             self.admin_user, d_a.id, d_a.name, "Chile", 300000.0
         )
         self.destination_service.retire_destination(self.admin_user, d_b.id)
 
-        # Historical snapshot remains intact after simulated restart
         recovered = ReservationService().get_reservation_detail(self.client_ana, res.id)
         self.assertEqual(recovered.unit_price_snapshot, 240000.0)
         self.assertEqual(recovered.total_paid, 240000.0)
         self.assertEqual(recovered.itinerary_snapshot, original_itinerary)
 
-        # Admin updates Stage 1 to 'in_progress' -> passenger becomes 'traveling', reservation 'in_progress'
         stage1_id = recovered.progress_records[0].id
         stage2_id = recovered.progress_records[1].id
         assert stage1_id is not None and stage2_id is not None
@@ -484,7 +442,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertEqual(mid_res.status, "in_progress")
         self.assertEqual(mid_res.passengers[0].travel_status, "traveling")
 
-        # Agency filtered report finds the 'traveling' passenger for this package & period
         traveling_report = self.trip_progress_service.query_passengers_report(
             actor=self.admin_user,
             package_id=pkg.id,
@@ -495,7 +452,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertEqual(len(traveling_report), 1)
         self.assertEqual(traveling_report[0]["passenger_name"], "Ana Martínez")
 
-        # Admin completes both stages -> passenger & reservation transition to 'completed'
         self.trip_progress_service.update_stage_progress(
             self.admin_user, stage1_id, "completed", "Tour costero finalizado."
         )
@@ -507,9 +463,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertEqual(final_res.passengers[0].travel_status, "completed")
         self.assertEqual(final_res.responsible_user_id, self.admin_user.id)
 
-    # ==========================================================================
-    # 8. PRESENTATION LAYER DECOUPLING & NUMERIC PARSER FIX
-    # ==========================================================================
     def test_09_presentation_controller_and_numeric_parser(self) -> None:
         """Verifies presentation decoupling and decimal vs thousands parsing."""
         app = ConsoleApplication()
@@ -525,7 +478,6 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertAlmostEqual(parse_numeric_amount("150000,50"), 150000.50)
         self.assertAlmostEqual(parse_numeric_amount("$150.000"), 150000.0)
         self.assertAlmostEqual(parse_numeric_amount("$1.250.000,75"), 1250000.75)
-
 
 if __name__ == "__main__":
     unittest.main()

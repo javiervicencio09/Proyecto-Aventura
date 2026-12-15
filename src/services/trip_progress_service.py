@@ -1,7 +1,3 @@
-"""
-Trip Progress and Agency Reporting Service (TripProgressService - Milestone 3).
-Service Layer.
-"""
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from ..domain.passenger import TRAVEL_STATUS_LABELS, VALID_TRAVEL_STATUSES
@@ -11,7 +7,6 @@ from ..domain.user import User
 from ..persistence.daos.reservation_dao import ReservationDAO
 from ..persistence.daos.trip_progress_dao import TripProgressDAO
 from .authorization import require_admin, require_authenticated, require_owner_or_admin
-
 
 class TripProgressService:
     """
@@ -48,7 +43,6 @@ class TripProgressService:
         )
 
     def get_reservation_progress(self, actor: User, reservation_id: int) -> List[TripProgress]:
-        """Returns all stage progress records for a reservation (owner client or Admin)."""
         require_authenticated(actor)
         res_row = self.reservation_dao.find_by_id(int(reservation_id))
         if not res_row:

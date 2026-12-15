@@ -1,17 +1,3 @@
-"""
-Database Schema Initialization and Initial Seed Data (Physical Model v2).
-Persistence Layer.
-
-Creates and validates the 8 relational tables of Physical Model v2 for SQLite and MySQL:
-1. users (strictly 'admin' and 'client' roles)
-2. destinations (master table with logical retirement)
-3. packages (tour circuit definition)
-4. package_destinations (ordered itinerary stops)
-5. package_departures (scheduled dates with independent prices and slot capacities)
-6. reservations (historical contracted price & itinerary snapshots)
-7. reservation_passengers (1..N passengers per reservation)
-8. trip_progress (stage-by-stage progress with timestamp and responsible admin)
-"""
 from datetime import datetime
 from typing import Any, List
 from ..domain.security import hash_password
@@ -23,7 +9,6 @@ from .connection import (
     sql_placeholder,
 )
 
-
 def _table_exists(cursor: Any, engine: str, table_name: str) -> bool:
     if engine == "sqlite":
         cursor.execute(
@@ -34,14 +19,12 @@ def _table_exists(cursor: Any, engine: str, table_name: str) -> bool:
     cursor.execute("SHOW TABLES LIKE %s;", (table_name,))
     return cursor.fetchone() is not None
 
-
 def _table_columns(cursor: Any, engine: str, table_name: str) -> List[str]:
     if engine == "sqlite":
         cursor.execute(f"PRAGMA table_info({table_name});")
         return [row["name"] if isinstance(row, dict) else row[1] for row in cursor.fetchall()]
     cursor.execute(f"SHOW COLUMNS FROM {table_name};")
     return [row["Field"] if isinstance(row, dict) else row[0] for row in cursor.fetchall()]
-
 
 def _needs_legacy_schema_reset(cursor: Any, engine: str) -> bool:
     """
@@ -63,7 +46,6 @@ def _needs_legacy_schema_reset(cursor: Any, engine: str) -> bool:
         if "'client'" not in ddl:
             return True
     return False
-
 
 def _drop_all_tables(cursor: Any, engine: str) -> None:
     if engine == "sqlite":
@@ -87,7 +69,6 @@ def _drop_all_tables(cursor: Any, engine: str) -> None:
         cursor.execute("PRAGMA foreign_keys = ON;")
     else:
         cursor.execute("SET FOREIGN_KEY_CHECKS = 1;")
-
 
 def initialize_database() -> None:
     """Creates all 8 relational tables, constraints, and indexes in SQLite or MySQL."""
@@ -341,7 +322,6 @@ def initialize_database() -> None:
     finally:
         cursor.close()
         close_connection(conn)
-
 
 def seed_initial_data() -> None:
     """

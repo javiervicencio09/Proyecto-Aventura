@@ -1,8 +1,3 @@
-"""
-Domain Entity: PackageDeparture (package_departures - Milestone 2).
-Domain Layer.
-Represents a scheduled departure date of a TravelPackage with independent price and capacity.
-"""
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
@@ -14,7 +9,6 @@ DEPARTURE_STATUS_LABELS = {
     "closed": "CERRADA",
     "cancelled": "CANCELADA",
 }
-
 
 @dataclass
 class PackageDeparture:

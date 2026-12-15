@@ -1,8 +1,3 @@
-"""
-Domain Entity: Reservation (reservations - Milestone 3).
-Domain Layer.
-Preserves historical contracted price and itinerary snapshot, passengers, and trip progress.
-"""
 from dataclasses import dataclass, field
 from typing import List, Optional
 from .passenger import Passenger
@@ -17,7 +12,6 @@ RESERVATION_STATUS_LABELS = {
     "completed": "FINALIZADA",
     "cancelled": "CANCELADA",
 }
-
 
 @dataclass
 class Reservation:
@@ -70,7 +64,6 @@ class Reservation:
             )
 
     def confirm(self) -> None:
-        """Marks the reservation as confirmed."""
         if self.status == "cancelled":
             raise ValueError("No se puede confirmar una reserva que ya fue cancelada.")
         self.status = "confirmed"

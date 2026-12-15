@@ -1,7 +1,3 @@
-"""
-Domain Entity: Passenger (reservation_passengers - Milestone 3).
-Domain Layer.
-"""
 from dataclasses import dataclass
 from typing import Optional
 
@@ -13,7 +9,6 @@ TRAVEL_STATUS_LABELS = {
     "completed": "FINALIZADO",
     "cancelled": "CANCELADO",
 }
-
 
 @dataclass
 class Passenger:
@@ -40,7 +35,6 @@ class Passenger:
             )
 
     def update_status(self, new_status: str) -> None:
-        """Updates the travel status of the passenger after validation."""
         cleaned = (new_status or "").strip().lower()
         if cleaned not in VALID_TRAVEL_STATUSES:
             raise ValueError(

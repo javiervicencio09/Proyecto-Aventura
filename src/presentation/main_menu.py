@@ -1,13 +1,3 @@
-"""
-Main Console Controller and Role-Based Navigation Flows.
-Presentation Layer.
-
-Strictly interacts with the Service Layer (never imports or invokes Persistence/DAOs).
-Covers all 3 functional milestones:
-1. Destination CRUD with logical retirement & history protection
-2. Travel packages (>= 2 ordered destinations) and multiple scheduled departures
-3. Multi-passenger reservations, stage-by-stage progress tracking, and filtered passenger reports
-"""
 import sys
 from typing import Dict, List, Optional
 from ..domain.reservation import Reservation
@@ -33,7 +23,6 @@ from .console_ui import (
     truncate_text,
 )
 
-
 class ConsoleApplication:
     """Main CLI controller orchestrating Administrator, Client, and Public flows."""
 
@@ -53,7 +42,6 @@ class ConsoleApplication:
         self.current_user: Optional[User] = None
 
     def run(self) -> None:
-        """Main interactive loop."""
         while True:
             clear_screen()
             print_banner()
@@ -72,9 +60,6 @@ class ConsoleApplication:
             else:
                 self._show_public_menu()
 
-    # ==========================================================================
-    # 1. PUBLIC / AUTHENTICATION MENU
-    # ==========================================================================
     def _show_public_menu(self) -> None:
         print_header("Acceso al Sistema Viajes Aventura")
         print("1. Iniciar Sesión")
@@ -143,9 +128,6 @@ class ConsoleApplication:
         print_table(cols, rows)
         pause()
 
-    # ==========================================================================
-    # 2. CLIENT PANEL (MILESTONE 3: RESERVATIONS, PASSENGERS & TRIP HISTORY)
-    # ==========================================================================
     def _show_client_menu(self) -> None:
         print_header("Panel de Cliente")
         print("1. Consultar Ofertas y Reservar para Uno o Varios Pasajeros")
@@ -358,9 +340,6 @@ class ConsoleApplication:
             print("  Operación cancelada.")
         pause()
 
-    # ==========================================================================
-    # 3. ADMINISTRATOR PANEL (ALL 3 MILESTONES INTEGRATED)
-    # ==========================================================================
     def _show_admin_menu(self) -> None:
         print_header("Panel Administrativo")
         print("1. Gestión de Destinos Turísticos (CRUD Completo)")
@@ -390,9 +369,6 @@ class ConsoleApplication:
             print("\n  [!] Opción inválida.")
             pause()
 
-    # --------------------------------------------------------------------------
-    # Milestone 1: Destinations CRUD
-    # --------------------------------------------------------------------------
     def _admin_destinations_menu(self) -> None:
         while True:
             clear_screen()
@@ -579,9 +555,6 @@ class ConsoleApplication:
             print(f"\n  [BLOQUEADO] {exc}")
         pause()
 
-    # --------------------------------------------------------------------------
-    # Milestone 2: Travel Packages & Scheduled Departures
-    # --------------------------------------------------------------------------
     def _admin_packages_menu(self) -> None:
         while True:
             clear_screen()
@@ -759,9 +732,6 @@ class ConsoleApplication:
         print_table(dep_cols, dep_rows)
         pause()
 
-    # --------------------------------------------------------------------------
-    # Milestone 3: Admin Reservations & Stage Progress Tracking
-    # --------------------------------------------------------------------------
     def _admin_reservations_and_progress_menu(self) -> None:
         assert self.current_user is not None
         while True:
@@ -926,8 +896,6 @@ class ConsoleApplication:
             print(f"\n  [ERROR] {exc}")
         pause()
 
-
 def start_application() -> None:
-    """Entry helper that launches the interactive CLI."""
     app = ConsoleApplication()
     app.run()

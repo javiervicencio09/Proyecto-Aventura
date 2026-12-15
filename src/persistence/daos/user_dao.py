@@ -1,7 +1,3 @@
-"""
-User Data Access Object (UserDAO).
-Persistence Layer.
-"""
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from ..connection import (
@@ -11,7 +7,6 @@ from ..connection import (
     open_connection,
     sql_placeholder,
 )
-
 
 class UserDAO:
     """Parameterized database access for the 'users' table."""

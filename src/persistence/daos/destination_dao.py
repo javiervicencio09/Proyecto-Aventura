@@ -1,7 +1,3 @@
-"""
-Destination Data Access Object (DestinationDAO - Milestone 1).
-Persistence Layer.
-"""
 from typing import Any, Dict, List, Optional
 from ..connection import (
     DATABASE_ERRORS,
@@ -10,7 +6,6 @@ from ..connection import (
     open_connection,
     sql_placeholder,
 )
-
 
 class DestinationDAO:
     """Parameterized CRUD access for the 'destinations' master table."""

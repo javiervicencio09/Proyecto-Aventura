@@ -1,10 +1,5 @@
-"""
-Domain Entity: ItineraryStop (package_destinations - Milestone 2).
-Domain Layer.
-"""
 from dataclasses import dataclass
 from typing import Optional
-
 
 @dataclass
 class ItineraryStop:
@@ -34,7 +29,6 @@ class ItineraryStop:
             raise ValueError("El costo base de referencia en la parada no puede ser negativo.")
 
     def change_order(self, new_order: int) -> None:
-        """Updates the sequential visit order of this stop."""
         if int(new_order) < 1:
             raise ValueError("El nuevo orden de visita debe ser mayor o igual a 1.")
         self.visit_order = int(new_order)

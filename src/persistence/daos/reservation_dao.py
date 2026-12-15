@@ -1,8 +1,3 @@
-"""
-Reservation Data Access Object (ReservationDAO - Milestone 3).
-Persistence Layer.
-Handles atomic multi-passenger reservation creation, slot deduction, and cancellation.
-"""
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from ..connection import (
@@ -11,7 +6,6 @@ from ..connection import (
     open_connection,
     sql_placeholder,
 )
-
 
 class ReservationDAO:
     """Transactional database operations for 'reservations' and 'reservation_passengers'."""
@@ -67,7 +61,6 @@ class ReservationDAO:
                     f"y solo quedan {dep['available_slots']} disponible(s)."
                 )
 
-            # 1. Atomic slot deduction (status evaluated before mutating available_slots for MySQL compatibility)
             sql_deduct = f"""
                 UPDATE package_departures
                 SET status = CASE
@@ -84,7 +77,6 @@ class ReservationDAO:
                 conn.rollback()
                 raise ValueError("No fue posible confirmar los cupos; la disponibilidad cambió recientemente.")
 
-            # 2. Fetch ordered stops for snapshot and initial trip_progress rows
             cursor.execute(
                 f"""
                 SELECT pd.id, pd.visit_order, d.name, d.country
@@ -106,7 +98,6 @@ class ReservationDAO:
             unit_price = float(dep["price"])
             total_paid = unit_price * pax_count
 
-            # 3. Insert reservation header
             sql_res = f"""
                 INSERT INTO reservations (
                     user_id, departure_id, responsible_user_id, reservation_date,
@@ -129,7 +120,6 @@ class ReservationDAO:
             )
             reservation_id = int(cursor.lastrowid)
 
-            # 4. Insert passengers and 5. Initialize trip_progress stages
             initial_author_id = int(responsible_user_id) if responsible_user_id else int(user_id)
             sql_pax = f"""
                 INSERT INTO reservation_passengers (reservation_id, full_name, document_id, travel_status)
