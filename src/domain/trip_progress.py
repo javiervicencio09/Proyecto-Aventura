@@ -7,7 +7,7 @@ VALID_STAGE_STATUSES = ("pending", "in_progress", "completed")
 STAGE_STATUS_LABELS = {
     "pending": "PENDIENTE",
     "in_progress": "EN CURSO",
-    "completed": "COMPLETADA",
+    "completed": "FINALIZADO",
 }
 
 @dataclass
@@ -43,7 +43,7 @@ class TripProgress:
         if self.package_destination_id <= 0:
             raise ValueError("El identificador de etapa del itinerario es obligatorio.")
         if self.updated_by_user_id <= 0:
-            raise ValueError("Debe indicarse el administrador responsable que registra el avance.")
+            raise ValueError("Debe indicarse el usuario responsable que registra el avance.")
         if self.stage_status not in VALID_STAGE_STATUSES:
             raise ValueError(
                 f"Estado de etapa inválido: '{self.stage_status}'. Valores permitidos: {VALID_STAGE_STATUSES}."

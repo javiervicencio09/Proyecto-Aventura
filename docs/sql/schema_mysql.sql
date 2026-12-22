@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- PHYSICAL DATABASE MODEL v2 - MySQL / MariaDB
 -- System: Viajes Aventura (TI3021 - Unit 4)
--- Convention: SQL and identifiers in English; roles strictly 'admin' and 'client'
+-- Convention: SQL and identifiers in English; roles 'admin', 'assistant', 'client'
 -- ==============================================================================
 
 CREATE DATABASE IF NOT EXISTS viajes_aventura
@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
     full_name VARCHAR(120) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    role ENUM('admin', 'client') NOT NULL,
+    role ENUM('admin', 'assistant', 'client') NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS package_departures (
     price DECIMAL(10,2) NOT NULL,
     total_slots INT NOT NULL,
     available_slots INT NOT NULL,
-    status ENUM('open', 'closed', 'cancelled') NOT NULL DEFAULT 'open',
+    status ENUM('open', 'closed', 'completed', 'cancelled') NOT NULL DEFAULT 'open',
     INDEX idx_departures_package_dates (package_id, start_date, end_date),
     CONSTRAINT fk_dep_package FOREIGN KEY (package_id) REFERENCES packages (id) ON DELETE RESTRICT,
     CONSTRAINT chk_dep_dates CHECK (end_date >= start_date),
@@ -121,4 +121,36 @@ CREATE TABLE IF NOT EXISTS trip_progress (
     CONSTRAINT fk_tp_pkg_dest FOREIGN KEY (package_destination_id) REFERENCES package_destinations (id) ON DELETE RESTRICT,
     CONSTRAINT fk_tp_updated_by FOREIGN KEY (updated_by_user_id) REFERENCES users (id) ON DELETE RESTRICT,
     CONSTRAINT uq_tp_pax_stage UNIQUE (passenger_id, package_destination_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 9. Travel Assistant: Sequential Stage Tracking per Departure
+CREATE TABLE IF NOT EXISTS departure_stages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    departure_id INT NOT NULL,
+    package_destination_id INT NOT NULL,
+    stage_status ENUM('pending', 'in_progress', 'completed') NOT NULL DEFAULT 'pending',
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_by_user_id INT NULL,
+    notes TEXT,
+    INDEX idx_dep_stages_departure (departure_id, stage_status),
+    CONSTRAINT fk_ds_departure FOREIGN KEY (departure_id) REFERENCES package_departures (id) ON DELETE CASCADE,
+    CONSTRAINT fk_ds_pkg_dest FOREIGN KEY (package_destination_id) REFERENCES package_destinations (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_ds_updated_by FOREIGN KEY (updated_by_user_id) REFERENCES users (id) ON DELETE SET NULL,
+    CONSTRAINT uq_ds_dep_dest UNIQUE (departure_id, package_destination_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 10. Travel Assistant: Audit Log of Stage Transitions and Trip Finalization
+CREATE TABLE IF NOT EXISTS departure_stage_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    departure_id INT NOT NULL,
+    package_destination_id INT NULL,
+    previous_status VARCHAR(30) NOT NULL,
+    new_status VARCHAR(30) NOT NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_by_user_id INT NOT NULL,
+    notes TEXT,
+    INDEX idx_dep_logs_departure (departure_id, updated_at),
+    CONSTRAINT fk_dsl_departure FOREIGN KEY (departure_id) REFERENCES package_departures (id) ON DELETE CASCADE,
+    CONSTRAINT fk_dsl_pkg_dest FOREIGN KEY (package_destination_id) REFERENCES package_destinations (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_dsl_updated_by FOREIGN KEY (updated_by_user_id) REFERENCES users (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

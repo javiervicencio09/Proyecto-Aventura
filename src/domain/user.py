@@ -2,7 +2,13 @@ from dataclasses import dataclass
 from typing import Optional
 from .security import validate_email_format, verify_password as check_password_hash
 
-VALID_ROLES = ("admin", "client")
+VALID_ROLES = ("admin", "assistant", "client")
+
+ROLE_LABELS = {
+    "admin": "ADMINISTRADOR",
+    "assistant": "ASISTENTE DE VIAJES",
+    "client": "CLIENTE",
+}
 
 @dataclass
 class User:
@@ -38,6 +44,12 @@ class User:
     def is_admin(self) -> bool:
         return self.role == "admin"
 
+    def is_assistant(self) -> bool:
+        return self.role == "assistant"
+
+    def can_manage_trips(self) -> bool:
+        return self.role in ("admin", "assistant")
+
     @property
     def role_label(self) -> str:
-        return "ADMINISTRADOR" if self.is_admin() else "CLIENTE"
+        return ROLE_LABELS.get(self.role, self.role.upper())

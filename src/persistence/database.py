@@ -43,9 +43,30 @@ def _needs_legacy_schema_reset(cursor: Any, engine: str) -> bool:
         cursor.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='users';")
         row = cursor.fetchone()
         ddl = (row["sql"] if isinstance(row, dict) else row[0]) if row else ""
-        if "'client'" not in ddl:
+        if "'client'" not in ddl or "'assistant'" not in ddl:
+            return True
+        cursor.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='package_departures';")
+        row_dep = cursor.fetchone()
+        ddl_dep = (row_dep["sql"] if isinstance(row_dep, dict) else row_dep[0]) if row_dep else ""
+        if "'completed'" not in ddl_dep:
             return True
     return False
+
+def _migrate_mysql_enums(cursor: Any) -> None:
+    if _table_exists(cursor, "mysql", "users"):
+        cursor.execute("SHOW COLUMNS FROM users LIKE 'role';")
+        col = cursor.fetchone()
+        col_type = (col["Type"] if isinstance(col, dict) else col[1]) if col else ""
+        if "'assistant'" not in str(col_type):
+            cursor.execute("ALTER TABLE users MODIFY COLUMN role ENUM('admin', 'assistant', 'client') NOT NULL;")
+    if _table_exists(cursor, "mysql", "package_departures"):
+        cursor.execute("SHOW COLUMNS FROM package_departures LIKE 'status';")
+        col = cursor.fetchone()
+        col_type = (col["Type"] if isinstance(col, dict) else col[1]) if col else ""
+        if "'completed'" not in str(col_type):
+            cursor.execute(
+                "ALTER TABLE package_departures MODIFY COLUMN status ENUM('open', 'closed', 'completed', 'cancelled') NOT NULL DEFAULT 'open';"
+            )
 
 def _drop_all_tables(cursor: Any, engine: str) -> None:
     if engine == "sqlite":
@@ -54,6 +75,8 @@ def _drop_all_tables(cursor: Any, engine: str) -> None:
         cursor.execute("SET FOREIGN_KEY_CHECKS = 0;")
 
     for table in (
+        "departure_stage_logs",
+        "departure_stages",
         "trip_progress",
         "reservation_passengers",
         "reservations",
@@ -87,7 +110,7 @@ def initialize_database() -> None:
                     full_name TEXT NOT NULL,
                     email TEXT UNIQUE NOT NULL,
                     password_hash TEXT NOT NULL,
-                    role TEXT NOT NULL CHECK (role IN ('admin', 'client')),
+                    role TEXT NOT NULL CHECK (role IN ('admin', 'assistant', 'client')),
                     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
                 );
             """)
@@ -135,7 +158,7 @@ def initialize_database() -> None:
                     price REAL NOT NULL CHECK (price > 0),
                     total_slots INTEGER NOT NULL CHECK (total_slots > 0),
                     available_slots INTEGER NOT NULL CHECK (available_slots >= 0 AND available_slots <= total_slots),
-                    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed', 'cancelled')),
+                    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed', 'completed', 'cancelled')),
                     FOREIGN KEY (package_id) REFERENCES packages (id) ON DELETE RESTRICT,
                     CHECK (end_date >= start_date)
                 );
@@ -188,19 +211,54 @@ def initialize_database() -> None:
                 );
             """)
 
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS departure_stages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    departure_id INTEGER NOT NULL,
+                    package_destination_id INTEGER NOT NULL,
+                    stage_status TEXT NOT NULL DEFAULT 'pending' CHECK (stage_status IN ('pending', 'in_progress', 'completed')),
+                    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_by_user_id INTEGER,
+                    notes TEXT DEFAULT '',
+                    FOREIGN KEY (departure_id) REFERENCES package_departures (id) ON DELETE CASCADE,
+                    FOREIGN KEY (package_destination_id) REFERENCES package_destinations (id) ON DELETE RESTRICT,
+                    FOREIGN KEY (updated_by_user_id) REFERENCES users (id) ON DELETE SET NULL,
+                    UNIQUE (departure_id, package_destination_id)
+                );
+            """)
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS departure_stage_logs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    departure_id INTEGER NOT NULL,
+                    package_destination_id INTEGER,
+                    previous_status TEXT NOT NULL,
+                    new_status TEXT NOT NULL,
+                    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_by_user_id INTEGER NOT NULL,
+                    notes TEXT DEFAULT '',
+                    FOREIGN KEY (departure_id) REFERENCES package_departures (id) ON DELETE CASCADE,
+                    FOREIGN KEY (package_destination_id) REFERENCES package_destinations (id) ON DELETE RESTRICT,
+                    FOREIGN KEY (updated_by_user_id) REFERENCES users (id) ON DELETE RESTRICT
+                );
+            """)
+
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_departures_package_dates ON package_departures (package_id, start_date, end_date);")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_reservations_user ON reservations (user_id, status);")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_passengers_status ON reservation_passengers (travel_status);")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_progress_passenger ON trip_progress (passenger_id, stage_status);")
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_dep_stages_departure ON departure_stages (departure_id, stage_status);")
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_dep_logs_departure ON departure_stage_logs (departure_id, updated_at);")
 
         else:
+            _migrate_mysql_enums(cursor)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     full_name VARCHAR(120) NOT NULL,
                     email VARCHAR(150) NOT NULL UNIQUE,
                     password_hash VARCHAR(255) NOT NULL,
-                    role ENUM('admin', 'client') NOT NULL,
+                    role ENUM('admin', 'assistant', 'client') NOT NULL,
                     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             """)
@@ -253,7 +311,7 @@ def initialize_database() -> None:
                     price DECIMAL(10,2) NOT NULL,
                     total_slots INT NOT NULL,
                     available_slots INT NOT NULL,
-                    status ENUM('open', 'closed', 'cancelled') NOT NULL DEFAULT 'open',
+                    status ENUM('open', 'closed', 'completed', 'cancelled') NOT NULL DEFAULT 'open',
                     INDEX idx_departures_package_dates (package_id, start_date, end_date),
                     CONSTRAINT fk_dep_package FOREIGN KEY (package_id) REFERENCES packages (id) ON DELETE RESTRICT,
                     CONSTRAINT chk_dep_dates CHECK (end_date >= start_date),
@@ -315,6 +373,40 @@ def initialize_database() -> None:
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             """)
 
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS departure_stages (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    departure_id INT NOT NULL,
+                    package_destination_id INT NOT NULL,
+                    stage_status ENUM('pending', 'in_progress', 'completed') NOT NULL DEFAULT 'pending',
+                    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_by_user_id INT NULL,
+                    notes TEXT,
+                    INDEX idx_dep_stages_departure (departure_id, stage_status),
+                    CONSTRAINT fk_ds_departure FOREIGN KEY (departure_id) REFERENCES package_departures (id) ON DELETE CASCADE,
+                    CONSTRAINT fk_ds_pkg_dest FOREIGN KEY (package_destination_id) REFERENCES package_destinations (id) ON DELETE RESTRICT,
+                    CONSTRAINT fk_ds_updated_by FOREIGN KEY (updated_by_user_id) REFERENCES users (id) ON DELETE SET NULL,
+                    CONSTRAINT uq_ds_dep_dest UNIQUE (departure_id, package_destination_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            """)
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS departure_stage_logs (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    departure_id INT NOT NULL,
+                    package_destination_id INT NULL,
+                    previous_status VARCHAR(30) NOT NULL,
+                    new_status VARCHAR(30) NOT NULL,
+                    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_by_user_id INT NOT NULL,
+                    notes TEXT,
+                    INDEX idx_dep_logs_departure (departure_id, updated_at),
+                    CONSTRAINT fk_dsl_departure FOREIGN KEY (departure_id) REFERENCES package_departures (id) ON DELETE CASCADE,
+                    CONSTRAINT fk_dsl_pkg_dest FOREIGN KEY (package_destination_id) REFERENCES package_destinations (id) ON DELETE RESTRICT,
+                    CONSTRAINT fk_dsl_updated_by FOREIGN KEY (updated_by_user_id) REFERENCES users (id) ON DELETE RESTRICT
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            """)
+
         conn.commit()
     except DATABASE_ERRORS:
         conn.rollback()
@@ -337,19 +429,27 @@ def seed_initial_data() -> None:
         row_u = cursor.fetchone()
         user_count = row_u["total"] if isinstance(row_u, dict) else row_u[0]
 
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        sql_user = f"""
+            INSERT INTO users (full_name, email, password_hash, role, created_at)
+            VALUES ({ph}, {ph}, {ph}, {ph}, {ph})
+        """
         if user_count == 0:
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             seed_users = [
                 ("Administrador General", "admin@aventura.cl", hash_password("Admin1234!"), "admin", now_str),
+                ("Asistente de Viajes", "asistente@aventura.cl", hash_password("Asistente1234!"), "assistant", now_str),
                 ("Ana Martínez", "cliente@aventura.cl", hash_password("Cliente1234!"), "client", now_str),
                 ("Pedro Gómez", "pedro@aventura.cl", hash_password("Cliente1234!"), "client", now_str),
             ]
-            sql_user = f"""
-                INSERT INTO users (full_name, email, password_hash, role, created_at)
-                VALUES ({ph}, {ph}, {ph}, {ph}, {ph})
-            """
             for user_tuple in seed_users:
                 cursor.execute(sql_user, user_tuple)
+        else:
+            cursor.execute(f"SELECT id FROM users WHERE email = {ph} LIMIT 1", ("asistente@aventura.cl",))
+            if cursor.fetchone() is None:
+                cursor.execute(
+                    sql_user,
+                    ("Asistente de Viajes", "asistente@aventura.cl", hash_password("Asistente1234!"), "assistant", now_str),
+                )
 
         cursor.execute("SELECT COUNT(*) AS total FROM destinations")
         row_d = cursor.fetchone()
@@ -418,6 +518,27 @@ def seed_initial_data() -> None:
                 cursor.execute(sql_pd, (pkg2_id, d_spa["id"], 1))
                 cursor.execute(sql_pd, (pkg2_id, d_tdp["id"], 2))
                 cursor.execute(sql_dep, (pkg2_id, "2027-02-01", "2027-02-10", base_p2, 8, 8))
+
+        cursor.execute(
+            """
+            SELECT dep.id AS departure_id, pd.id AS package_destination_id
+            FROM package_departures dep
+            INNER JOIN package_destinations pd ON dep.package_id = pd.package_id
+            LEFT JOIN departure_stages ds
+                ON ds.departure_id = dep.id AND ds.package_destination_id = pd.id
+            WHERE ds.id IS NULL
+            ORDER BY dep.id ASC, pd.visit_order ASC
+            """
+        )
+        missing_stages = [dict(r) for r in cursor.fetchall()]
+        for st in missing_stages:
+            cursor.execute(
+                f"""
+                INSERT INTO departure_stages (departure_id, package_destination_id, stage_status, updated_at, notes)
+                VALUES ({ph}, {ph}, 'pending', {ph}, '')
+                """,
+                (st["departure_id"], st["package_destination_id"], now_str),
+            )
 
         conn.commit()
     except DATABASE_ERRORS:
