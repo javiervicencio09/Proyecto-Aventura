@@ -4,11 +4,16 @@ Este documento consolida la matriz formal de **Requerimientos Funcionales (RF)**
 
 ---
 
-## 1. Actores del Sistema
+## 1. Actores del Sistema y Responsabilidades
 
-De acuerdo con las reglas del negocio de la agencia, el sistema contempla exclusivamente **dos roles de usuario**:
-- **Administrador (`admin`):** Gestiona el catálogo maestro de destinos, diseña paquetes turísticos con orden de visita, programa salidas por fecha/precio/cupos, registra el avance por etapas de cada viaje y consulta reportes de pasajeros por paquete, período y estado.
-- **Cliente (`client`):** Se registra e inicia sesión de forma segura, consulta salidas disponibles, realiza reservas para uno o varios pasajeros, cancela reservas activas propias y consulta su historial junto al avance por etapas de sus viajes.
+Con la incorporación del nuevo rol operativo solicitado para la gestión en terreno de pasajeros e itinerarios, el sistema contempla **tres roles de usuario** más el actor **Sistema**:
+
+| Actor / Rol | Identificador interno | Responsabilidades principales |
+| :--- | :---: | :--- |
+| **Administrador** | `admin` | Gestiona el catálogo maestro de destinos, diseña paquetes turísticos con orden de visita, programa salidas por fecha/precio/cupos, supervisa el seguimiento general, puede ejecutar operaciones del Asistente y consulta reportes globales. |
+| **Asistente de Viajes** | `assistant` | Se autentica con credenciales propias, consulta paquetes y salidas programadas, registra nuevos clientes y los asocia a salidas con cupos disponibles, consulta pasajeros por viaje, actualiza secuencialmente el estado de cada destino (`Pendiente` → `En curso` → `Finalizado`), consulta el seguimiento general/bitácora y finaliza el viaje cuando todos sus destinos están finalizados. |
+| **Cliente** | `client` | Se registra e inicia sesión de forma segura, consulta salidas disponibles, realiza reservas para uno o varios pasajeros, cancela reservas activas propias y consulta su historial junto al avance por etapas de sus viajes. |
+| **Sistema** | *(automático)* | Valida autenticación y permisos RBAC por rol, controla disponibilidad atómica de cupos, impide más de un destino `En curso` simultáneo por salida, exige el orden estricto del itinerario, impide finalizar viajes con destinos pendientes/en curso y mantiene el registro histórico (bitácora) de cada actualización con fecha, hora y usuario responsable. |
 
 ---
 
@@ -38,6 +43,17 @@ De acuerdo con las reglas del negocio de la agencia, el sistema contempla exclus
 | **RF-11** | El sistema debe permitir al Cliente reservar una salida abierta para **uno o varios pasajeros** (`1..N`), registrando nombre y documento de cada pasajero y descontando atómicamente `N` cupos. | Alta | Si `available_slots >= N`, se crea la reserva, sus `N` pasajeros y sus etapas iniciales descontando `N` cupos en una sola transacción (pasando la salida a `closed` si llega a `0`); si `available_slots < N`, se rechaza sin alterar los cupos. |
 | **RF-12** | El sistema debe conservar de forma inmutable las condiciones contratadas (`unit_price_snapshot`, `total_paid` e `itinerary_snapshot`) en cada reserva y permitir cancelar reservas activas restituyendo sus cupos. | Alta | Aunque un destino cambie de precio o sea retirado posteriormente, al consultar una reserva anterior y reiniciar el sistema se visualizan el precio e itinerario originales contratados. |
 | **RF-13** | El sistema debe permitir al Administrador registrar el avance por etapas (`pending`, `in_progress`, `completed`) conservando fecha y responsable, y consultar pasajeros por paquete, período y estado; y al Cliente consultar dicho avance. | Alta | Al actualizar una etapa, se guarda `updated_at` y `updated_by_user_id`, se sincroniza el estado del pasajero (`pending` → `traveling` → `completed`) y ambos roles visualizan el progreso tras reiniciar. |
+
+### Hito 4 (Ampliación): Gestión operativa por Asistente de Viajes
+| ID | Descripción | Prioridad | Criterio de aceptación verificable (Comprobación) |
+| :--- | :--- | :---: | :--- |
+| **RF-15** | El sistema debe permitir autenticar usuarios con rol **Asistente de Viajes** (`assistant`) y habilitar exclusivamente las operaciones autorizadas para dicho rol en la capa de servicios. | Alta | Al iniciar sesión con una cuenta `assistant`, el sistema despliega el menú operativo del Asistente y rechaza con `PermissionDeniedError` cualquier intento de ejecutar operaciones exclusivas de `admin` (ej. eliminar/retirar destinos o crear paquetes). |
+| **RF-16** | El sistema debe permitir al Asistente de Viajes consultar los paquetes turísticos activos y sus respectivas salidas programadas (fechas, precio, cupos totales/disponibles y estado). | Alta | El Asistente visualiza el listado completo de paquetes junto al itinerario ordenado y sus salidas programadas (`open`, `closed`, `completed`, `cancelled`). |
+| **RF-17** | El sistema debe permitir al Asistente de Viajes registrar nuevos clientes y asociarlos a una salida programada, considerando la disponibilidad de cupos y registrando al asistente como responsable. | Alta | Si la salida tiene cupos disponibles (`available_slots >= N`), el sistema crea la cuenta `client` (o utiliza un cliente existente), genera la reserva a nombre del cliente descontando `N` cupos atómicamente y guarda el ID del asistente en `responsible_user_id`; si no hay cupos suficientes, rechaza la operación sin alterar datos. |
+| **RF-18** | El sistema debe permitir al Asistente de Viajes consultar los pasajeros asociados a un viaje o salida programada específica. | Alta | Al seleccionar una salida, se muestran todos los pasajeros de reservas activas/completadas con su nombre, documento, cliente titular y estado del viaje. |
+| **RF-19** | El sistema debe permitir al Asistente de Viajes actualizar el estado de cada destino dentro del itinerario de una salida (`Pendiente` / `pending`, `En curso` / `in_progress`, `Finalizado` / `completed`) respetando el orden establecido y garantizando máximo **un destino `En curso` simultáneamente** por salida. | Alta | El sistema rechaza iniciar un destino `k` si el destino `k-1` no está `Finalizado`, o si ya existe otro destino `En curso` en la misma salida. Cada transición válida persiste el nuevo estado y sincroniza el avance de los pasajeros asociados. |
+| **RF-20** | El sistema debe permitir al Asistente de Viajes consultar el seguimiento general del viaje y mantener un registro histórico (bitácora) de todas las actualizaciones realizadas. | Alta | La consulta muestra el estado actual de cada destino en orden de visita, su porcentaje de avance y el historial cronológico (`fecha/hora`, `destino`, `estado anterior`, `estado nuevo`, `responsable` y `observaciones`). |
+| **RF-21** | El sistema debe permitir al Asistente de Viajes finalizar una salida/viaje únicamente cuando todos sus destinos se encuentren en estado `Finalizado`. | Alta | Si existe al menos un destino en estado `Pendiente` o `En curso`, el sistema bloquea la finalización informando qué destinos faltan; cuando todos están `Finalizados`, cambia la salida a estado `completed`, actualiza reservas/pasajeros a `completed` y registra el cierre en la bitácora. |
 
 ### Transversal: Validación y manejo de errores
 | ID | Descripción | Prioridad | Criterio de aceptación verificable (Comprobación) |
@@ -74,3 +90,34 @@ De acuerdo con las reglas del negocio de la agencia, el sistema contempla exclus
 
 - **Borrador Inicial (Hito 1 — Modelo v1):** Conservado como evidencia histórica de la Clase 1 en [`docs/plantilla BDD.jpg`](./plantilla%20BDD.jpg).
 - **Modelo Físico Integrado Definitivo (Sprints 2 y 3 — Modelo v2 de 8 tablas en inglés):** Documentado y validado en [`docs/validacion_bd.md`](./validacion_bd.md) y diagramado en [`docs/diagrams/07_modelo_fisico_v2.svg`](./diagrams/07_modelo_fisico_v2.svg).
+- **Ampliación Asistente de Viajes (Etapa 3):** Incorpora el rol `assistant` en `users`, el estado `completed` en `package_departures`, el seguimiento secuencial por salida (`departure_stages`) y la bitácora inmutable de cambios (`departure_stage_logs`).
+
+---
+
+## 6. Reglas de Negocio y Transición de Estados — Asistente de Viajes
+
+### 6.1. Reglas de Negocio Incorporadas
+| Código | Regla de Negocio | Mecanismo de cumplimiento |
+| :--- | :--- | :--- |
+| **RN-01** | El Asistente debe contar con los permisos necesarios para realizar sus operaciones. | Guardia `require_assistant_or_admin` en `src/services/authorization.py`; bloqueo de acciones exclusivas de `admin` y de accesos no autenticados. |
+| **RN-02** | No se podrán registrar pasajeros cuando no existan cupos disponibles. | Validación transaccional `available_slots >= N` en la salida antes de insertar reserva y pasajeros. |
+| **RN-03** | No podrá existir más de un destino `En curso` simultáneamente dentro de una misma salida. | Validación previa en servicio/DAO verificando que no exista otra etapa de la misma salida con `stage_status = 'in_progress'`. |
+| **RN-04** | Los destinos deberán realizarse respetando el orden establecido en el itinerario. | Verificación de `visit_order`: para iniciar la etapa `k` (`k > 1`), la etapa `k-1` debe estar en `completed` (`Finalizado`). |
+| **RN-05** | El viaje solo podrá finalizar cuando todos sus destinos se encuentren finalizados. | Verificación en `finalize_trip`: `COUNT(etapas != 'completed') == 0` antes de marcar la salida como `completed`. |
+| **RN-06** | El sistema deberá mantener un registro de las actualizaciones realizadas. | Inserción automática en la bitácora `departure_stage_logs` con `departure_id`, `package_destination_id`, `previous_status`, `new_status`, `updated_by_user_id`, `updated_at` y `notes`. |
+
+### 6.2. Estados Válidos de cada Destino dentro del Itinerario
+| Estado visible (Español) | Valor interno (BD/Código) | Significado |
+| :--- | :---: | :--- |
+| **Pendiente** | `pending` | El destino aún no ha sido visitado. |
+| **En curso** | `in_progress` | El destino se encuentra actualmente en ejecución (máximo 1 por salida). |
+| **Finalizado** | `completed` | La visita al destino ha concluido. |
+
+### 6.3. Ejemplo de Secuencia Válida (Paquete de 3 Destinos)
+| Momento del viaje | Destino 1 (`visit_order = 1`) | Destino 2 (`visit_order = 2`) | Destino 3 (`visit_order = 3`) | Estado de la salida |
+| :--- | :---: | :---: | :---: | :---: |
+| Antes de iniciar | Pendiente | Pendiente | Pendiente | `open` / `closed` |
+| Inicio del viaje | **En curso** | Pendiente | Pendiente | `open` / `closed` |
+| Primer destino completado | Finalizado | **En curso** | Pendiente | `open` / `closed` |
+| Segundo destino completado | Finalizado | Finalizado | **En curso** | `open` / `closed` |
+| Término del viaje | Finalizado | Finalizado | Finalizado | **`completed` (Finalizado)** |
