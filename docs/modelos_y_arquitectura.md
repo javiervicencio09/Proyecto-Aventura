@@ -6,7 +6,7 @@ Este documento reúne los modelos gráficos de ingeniería de software que repre
 
 ## 1. Procesos de Negocio (BPMN)
 
-Cada hito funcional está representado mediante un proceso BPMN con piscinas/carriles de responsabilidad (*Administrador*, *Cliente*, *Sistema*), compuertas exclusivas de validación y resultados verificables:
+Cada hito funcional está representado mediante un proceso BPMN con piscinas/carriles de responsabilidad (*Administrador*, *Asistente de Viajes*, *Cliente*, *Sistema*), compuertas exclusivas de validación y resultados verificables:
 
 ### 1.1. Proceso 1 — Gestión de Destinos (Hito 1)
 Representa el alta, modificación y política de retiro lógico de destinos maestros conservando el historial de viajes anteriores.
@@ -22,6 +22,23 @@ Representa la selección de **al menos dos destinos activos** en orden de visita
 Representa el recorrido completo entre *Cliente*, *Sistema* y *Administrador*: elección de salida abierta, validación y descuento atómico de `N` cupos, registro de pasajeros, actualización de etapas con fecha/responsable y consulta del historial persistente.
 
 ![BPMN 3 - Reservas y Seguimiento](./diagrams/03_bpmn_reservas_y_seguimiento.svg)
+
+### 1.4. Proceso 4 — Gestión de Pasajeros y Seguimiento Secuencial (Asistente de Viajes)
+Representa el proceso operativo del rol **Asistente de Viajes (`assistant`)** interactuando con el **Sistema** dentro del pool *Viajes Aventura*, incorporando autenticación RBAC, gestión de pasajeros con control de cupos, avance secuencial estricto por destino (`Pendiente` → `En curso` → `Finalizado`), bitácora de actualizaciones y cierre condicionado del viaje.
+
+![BPMN 4 - Asistente de Viajes](./diagrams/08_bpmn_asistente_viajes.svg)
+
+#### Explicación y justificación del proceso diseñado
+1. **Autenticación y control de permisos (`¿Permisos válidos?`):** El Asistente inicia sesión y solicita consultar los paquetes y salidas programadas. El Sistema valida sus credenciales y verifica el rol `assistant` (o `admin`). Si falla, se ejecuta el flujo alternativo de **acceso denegado** y termina el proceso.
+2. **Registro y asociación de pasajeros con control de cupos (`¿Cupos disponibles?`):** El Asistente registra un nuevo cliente (o selecciona uno existente), lo asocia a una salida programada y consulta la nómina de pasajeros del viaje. El Sistema verifica `available_slots >= N`; si no hay cupos suficientes, rechaza el registro informando el motivo y permite elegir otra salida. Si existen cupos, crea el cliente/reserva, descuenta atómicamente los cupos y registra al asistente como responsable.
+3. **Actualización secuencial del itinerario (`¿Transición válida?`):** Durante la ejecución del viaje, el Asistente actualiza el estado de cada destino (`Pendiente` → `En curso` → `Finalizado`). Antes de persistir, el Sistema valida dos reglas críticas: **(a)** respetar el orden del itinerario (`visit_order`, donde el destino `k` solo puede iniciar si `k-1` ya está `Finalizado`), y **(b)** garantizar que **no exista más de un destino `En curso` simultáneamente** en la misma salida. Ante cualquier incumplimiento, rechaza la transición solicitando corregir la etapa; si es válida, guarda el nuevo estado, sincroniza a los pasajeros y registra el cambio en la bitácora histórica (`fecha/hora`, `responsable`, `estado anterior`, `estado nuevo` y `observaciones`).
+4. **Seguimiento general y cierre del viaje (`¿Todos finalizados?`):** El Asistente consulta el seguimiento general y solicita finalizar el viaje. El Sistema comprueba si todos los destinos de la salida se encuentran en estado `Finalizado`. Si queda alguno `Pendiente` o `En curso`, impide el cierre y devuelve al Asistente a continuar el recorrido; cuando la totalidad del itinerario está `Finalizado`, marca la salida y sus reservas como `completed`, registra el cierre en la bitácora y finaliza el proceso.
+5. **Ejemplo de ejecución (paquete de 3 destinos):**
+   - *Antes de iniciar:* Destino 1 (`Pendiente`), Destino 2 (`Pendiente`), Destino 3 (`Pendiente`).
+   - *Inicio:* Destino 1 (`En curso`), Destino 2 (`Pendiente`), Destino 3 (`Pendiente`).
+   - *1.er destino completado:* Destino 1 (`Finalizado`), Destino 2 (`En curso`), Destino 3 (`Pendiente`).
+   - *2.do destino completado:* Destino 1 (`Finalizado`), Destino 2 (`Finalizado`), Destino 3 (`En curso`).
+   - *Término del viaje:* Destino 1 (`Finalizado`), Destino 2 (`Finalizado`), Destino 3 (`Finalizado`) → **Viaje finalizado**.
 
 ---
 
