@@ -7,6 +7,7 @@ from .destination_dao import DestinationDAO
 from .package_dao import PackageDAO
 from .reservation_dao import ReservationDAO
 from .trip_progress_dao import TripProgressDAO
+from .departure_stage_dao import DepartureStageDAO
 
 __all__ = [
     "UserDAO",
@@ -14,4 +15,5 @@ __all__ = [
     "PackageDAO",
     "ReservationDAO",
     "TripProgressDAO",
+    "DepartureStageDAO",
 ]

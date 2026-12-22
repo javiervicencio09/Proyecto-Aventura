@@ -1,13 +1,19 @@
 from typing import Any, Dict, List, Optional
 from ..domain.passenger import Passenger
 from ..domain.reservation import Reservation
+from ..domain.security import hash_password, validate_password_strength
 from ..domain.trip_progress import TripProgress
 from ..domain.user import User
 from ..persistence.daos.package_dao import PackageDAO
 from ..persistence.daos.reservation_dao import ReservationDAO
 from ..persistence.daos.trip_progress_dao import TripProgressDAO
 from ..persistence.daos.user_dao import UserDAO
-from .authorization import require_admin, require_authenticated, require_owner_or_admin
+from .authorization import (
+    require_admin,
+    require_assistant_or_admin,
+    require_authenticated,
+    require_owner_or_admin,
+)
 
 class ReservationService:
     """
@@ -87,21 +93,10 @@ class ReservationService:
             progress_records=progress_records,
         )
 
-    def create_reservation(
-        self,
-        actor: User,
-        departure_id: int,
-        passengers_data: List[Dict[str, str]],
-    ) -> Reservation:
-        """
-        Validates passenger entities and departure capacity, then atomically creates
-        the reservation, passenger rows, and stage tracking records.
-        """
-        user = require_authenticated(actor)
-
+    @staticmethod
+    def _validate_passengers_list(passengers_data: List[Dict[str, str]]) -> List[Passenger]:
         if not passengers_data:
             raise ValueError("Debe ingresar al menos 1 pasajero para realizar la reserva.")
-
         validated_passengers: List[Passenger] = []
         seen_documents = set()
         for idx, pax_raw in enumerate(passengers_data, start=1):
@@ -116,6 +111,37 @@ class ReservationService:
                 )
             seen_documents.add(doc_norm)
             validated_passengers.append(pax)
+        return validated_passengers
+
+    def _verify_departure_slots(self, departure_id: int, requested_slots: int) -> Dict[str, Any]:
+        dep = self.package_dao.find_departure_by_id(int(departure_id))
+        if not dep:
+            raise ValueError(f"No existe una salida programada con ID {departure_id}.")
+        if not int(dep["package_is_active"]):
+            raise ValueError("El paquete turístico asociado a esta salida no se encuentra activo.")
+        if dep["status"] != "open":
+            raise ValueError(
+                f"La salida #{departure_id} no está abierta para nuevos registros (estado actual: {dep['status']})."
+            )
+        if int(dep["available_slots"]) < int(requested_slots):
+            raise ValueError(
+                f"Registro rechazado: sin cupos suficientes en la salida #{departure_id}. "
+                f"Solicitó {requested_slots} cupo(s) y quedan {dep['available_slots']} disponible(s)."
+            )
+        return dep
+
+    def create_reservation(
+        self,
+        actor: User,
+        departure_id: int,
+        passengers_data: List[Dict[str, str]],
+    ) -> Reservation:
+        """
+        Validates passenger entities and departure capacity, then atomically creates
+        the reservation, passenger rows, and stage tracking records.
+        """
+        user = require_authenticated(actor)
+        validated_passengers = self._validate_passengers_list(passengers_data)
 
         reservation_id = self.reservation_dao.create_atomic_reservation(
             user_id=int(user.id),
@@ -128,13 +154,94 @@ class ReservationService:
         created = self.get_reservation_detail(user, reservation_id)
         return created
 
+    def register_client_and_assign_to_departure(
+        self,
+        actor: User,
+        departure_id: int,
+        client_full_name: str,
+        client_email: str,
+        client_password: str,
+        passengers_data: List[Dict[str, str]],
+    ) -> Reservation:
+        """
+        Travel Assistant / Admin operation (RF-17):
+        Strictly verifies permissions and departure slot availability BEFORE creating
+        the new client account, then atomically creates the reservation with the
+        assistant recorded as responsible_user_id.
+        """
+        staff = require_assistant_or_admin(actor)
+        validated_passengers = self._validate_passengers_list(passengers_data)
+        self._verify_departure_slots(int(departure_id), len(validated_passengers))
+
+        validate_password_strength(client_password)
+        pw_hash = hash_password(client_password)
+        new_client = User(
+            full_name=client_full_name,
+            email=client_email,
+            password_hash=pw_hash,
+            role="client",
+        )
+        if self.user_dao.find_by_email(new_client.email):
+            raise ValueError(f"Ya existe una cuenta registrada con el correo '{new_client.email}'.")
+
+        client_id = self.user_dao.create(
+            full_name=new_client.full_name,
+            email=new_client.email,
+            password_hash=new_client.password_hash,
+            role="client",
+        )
+        reservation_id = self.reservation_dao.create_atomic_reservation(
+            user_id=client_id,
+            departure_id=int(departure_id),
+            passengers=[
+                {"full_name": p.full_name, "document_id": p.document_id}
+                for p in validated_passengers
+            ],
+            responsible_user_id=int(staff.id),
+        )
+        return self.get_reservation_detail(staff, reservation_id)
+
+    def assign_existing_client_to_departure(
+        self,
+        actor: User,
+        departure_id: int,
+        client_email: str,
+        passengers_data: List[Dict[str, str]],
+    ) -> Reservation:
+        """
+        Travel Assistant / Admin operation (RF-17):
+        Associates an existing client account and passengers to an open departure,
+        strictly checking slot availability before persisting.
+        """
+        staff = require_assistant_or_admin(actor)
+        validated_passengers = self._validate_passengers_list(passengers_data)
+        self._verify_departure_slots(int(departure_id), len(validated_passengers))
+
+        cleaned_email = (client_email or "").strip().lower()
+        client_row = self.user_dao.find_by_email(cleaned_email)
+        if not client_row:
+            raise ValueError(f"No existe un cliente registrado con el correo '{cleaned_email}'.")
+        if client_row["role"] != "client":
+            raise ValueError("El correo indicado no corresponde a una cuenta de rol Cliente.")
+
+        reservation_id = self.reservation_dao.create_atomic_reservation(
+            user_id=int(client_row["id"]),
+            departure_id=int(departure_id),
+            passengers=[
+                {"full_name": p.full_name, "document_id": p.document_id}
+                for p in validated_passengers
+            ],
+            responsible_user_id=int(staff.id),
+        )
+        return self.get_reservation_detail(staff, reservation_id)
+
     def list_my_reservations(self, actor: User) -> List[Reservation]:
         user = require_authenticated(actor)
         rows = self.reservation_dao.list_by_user(int(user.id))
         return [self._map_reservation(row, include_progress=False) for row in rows]
 
     def list_all_reservations(self, actor: User) -> List[Reservation]:
-        require_admin(actor)
+        require_assistant_or_admin(actor)
         rows = self.reservation_dao.list_all()
         return [self._map_reservation(row, include_progress=False) for row in rows]
 

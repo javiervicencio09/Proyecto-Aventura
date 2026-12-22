@@ -1,12 +1,21 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional
+from ..domain.departure_stage import DepartureStage, DepartureStageLog
+from ..domain.package_departure import DEPARTURE_STATUS_LABELS
 from ..domain.passenger import TRAVEL_STATUS_LABELS, VALID_TRAVEL_STATUSES
 from ..domain.reservation import RESERVATION_STATUS_LABELS
 from ..domain.trip_progress import TripProgress, VALID_STAGE_STATUSES
 from ..domain.user import User
+from ..persistence.daos.departure_stage_dao import DepartureStageDAO
+from ..persistence.daos.package_dao import PackageDAO
 from ..persistence.daos.reservation_dao import ReservationDAO
 from ..persistence.daos.trip_progress_dao import TripProgressDAO
-from .authorization import require_admin, require_authenticated, require_owner_or_admin
+from .authorization import (
+    require_admin,
+    require_assistant_or_admin,
+    require_authenticated,
+    require_owner_or_admin,
+)
 
 class TripProgressService:
     """
@@ -20,9 +29,13 @@ class TripProgressService:
         self,
         trip_progress_dao: Optional[TripProgressDAO] = None,
         reservation_dao: Optional[ReservationDAO] = None,
+        departure_stage_dao: Optional[DepartureStageDAO] = None,
+        package_dao: Optional[PackageDAO] = None,
     ) -> None:
         self.trip_progress_dao = trip_progress_dao or TripProgressDAO()
         self.reservation_dao = reservation_dao or ReservationDAO()
+        self.departure_stage_dao = departure_stage_dao or DepartureStageDAO()
+        self.package_dao = package_dao or PackageDAO()
 
     @staticmethod
     def _map_progress(row: Dict[str, Any]) -> TripProgress:
@@ -97,7 +110,7 @@ class TripProgressService:
         Agency report: queries passengers filtered by package, departure date period,
         and passenger travel status. Requires Administrator role.
         """
-        require_admin(actor)
+        require_assistant_or_admin(actor)
 
         cleaned_from = (date_from or "").strip() or None
         cleaned_to = (date_to or "").strip() or None
@@ -141,3 +154,130 @@ class TripProgressService:
                 row["reservation_status"], row["reservation_status"].upper()
             )
         return rows
+
+    @staticmethod
+    def _map_departure_stage(row: Dict[str, Any]) -> DepartureStage:
+        return DepartureStage(
+            id=int(row["id"]),
+            departure_id=int(row["departure_id"]),
+            package_destination_id=int(row["package_destination_id"]),
+            stage_status=row["stage_status"],
+            updated_at=str(row["updated_at"]) if row.get("updated_at") else None,
+            updated_by_user_id=int(row["updated_by_user_id"]) if row.get("updated_by_user_id") else None,
+            notes=row.get("notes") or "",
+            visit_order=int(row["visit_order"]) if row.get("visit_order") is not None else 0,
+            destination_name=row.get("destination_name") or "",
+            destination_country=row.get("destination_country") or "",
+            responsible_name=row.get("responsible_name") or "",
+        )
+
+    @staticmethod
+    def _map_departure_log(row: Dict[str, Any]) -> DepartureStageLog:
+        return DepartureStageLog(
+            id=int(row["id"]),
+            departure_id=int(row["departure_id"]),
+            package_destination_id=int(row["package_destination_id"]) if row.get("package_destination_id") else None,
+            previous_status=row["previous_status"],
+            new_status=row["new_status"],
+            updated_by_user_id=int(row["updated_by_user_id"]),
+            updated_at=str(row["updated_at"]) if row.get("updated_at") else None,
+            notes=row.get("notes") or "",
+            visit_order=int(row["visit_order"]) if row.get("visit_order") is not None else None,
+            destination_name=row.get("destination_name") or "",
+            responsible_name=row.get("responsible_name") or "",
+        )
+
+    def list_departure_passengers(self, actor: User, departure_id: int) -> List[Dict[str, Any]]:
+        """RF-18: Returns all active/completed passengers associated with a specific departure."""
+        require_assistant_or_admin(actor)
+        dep = self.package_dao.find_departure_by_id(int(departure_id))
+        if not dep:
+            raise ValueError(f"No existe una salida programada con ID {departure_id}.")
+        rows = self.departure_stage_dao.list_passengers_by_departure(int(departure_id))
+        for row in rows:
+            row["travel_status_label"] = TRAVEL_STATUS_LABELS.get(
+                row["travel_status"], row["travel_status"].upper()
+            )
+            row["reservation_status_label"] = RESERVATION_STATUS_LABELS.get(
+                row["reservation_status"], row["reservation_status"].upper()
+            )
+        return rows
+
+    def get_departure_tracking(self, actor: User, departure_id: int) -> Dict[str, Any]:
+        """RF-20: Returns general tracking summary, ordered destination stages, and full audit log."""
+        require_assistant_or_admin(actor)
+        dep = self.package_dao.find_departure_by_id(int(departure_id))
+        if not dep:
+            raise ValueError(f"No existe una salida programada con ID {departure_id}.")
+
+        stage_rows = self.departure_stage_dao.list_stages_by_departure(int(departure_id))
+        log_rows = self.departure_stage_dao.list_logs_by_departure(int(departure_id))
+        stages = [self._map_departure_stage(r) for r in stage_rows]
+        logs = [self._map_departure_log(r) for r in log_rows]
+
+        total = len(stages)
+        completed_count = sum(1 for s in stages if s.stage_status == "completed")
+        in_progress_count = sum(1 for s in stages if s.stage_status == "in_progress")
+        pending_count = sum(1 for s in stages if s.stage_status == "pending")
+        progress_pct = round((completed_count / total) * 100, 1) if total else 0.0
+
+        return {
+            "departure_id": int(dep["id"]),
+            "package_id": int(dep["package_id"]),
+            "package_name": dep["package_name"],
+            "start_date": str(dep["start_date"]),
+            "end_date": str(dep["end_date"]),
+            "total_slots": int(dep["total_slots"]),
+            "available_slots": int(dep["available_slots"]),
+            "status": dep["status"],
+            "status_label": DEPARTURE_STATUS_LABELS.get(dep["status"], dep["status"].upper()),
+            "total_stages": total,
+            "completed_stages": completed_count,
+            "in_progress_stages": in_progress_count,
+            "pending_stages": pending_count,
+            "progress_percent": progress_pct,
+            "all_completed": total > 0 and completed_count == total,
+            "stages": stages,
+            "logs": logs,
+        }
+
+    def update_departure_stage(
+        self,
+        actor: User,
+        departure_id: int,
+        visit_order: int,
+        new_status: str,
+        notes: str = "",
+    ) -> DepartureStage:
+        """
+        RF-19: Updates a destination's status within a departure enforcing strict order,
+        at most one destination 'in_progress' simultaneously, and audit logging.
+        """
+        staff = require_assistant_or_admin(actor)
+        cleaned = (new_status or "").strip().lower()
+        if cleaned not in VALID_STAGE_STATUSES:
+            raise ValueError(
+                f"Estado de destino inválido: '{new_status}'. Use uno de: {', '.join(VALID_STAGE_STATUSES)}."
+            )
+        updated_row = self.departure_stage_dao.update_stage_sequentially(
+            departure_id=int(departure_id),
+            visit_order=int(visit_order),
+            new_status=cleaned,
+            updated_by_user_id=int(staff.id),
+            notes=notes,
+        )
+        return self._map_departure_stage(updated_row)
+
+    def finalize_departure_trip(
+        self,
+        actor: User,
+        departure_id: int,
+        notes: str = "",
+    ) -> Dict[str, Any]:
+        """RF-21: Finalizes a departure ONLY when all its itinerary destinations are finalized."""
+        staff = require_assistant_or_admin(actor)
+        return self.departure_stage_dao.finalize_departure_trip(
+            departure_id=int(departure_id),
+            updated_by_user_id=int(staff.id),
+            notes=notes,
+        )
