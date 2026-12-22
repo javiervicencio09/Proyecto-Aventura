@@ -2,11 +2,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
 
-VALID_DEPARTURE_STATUSES = ("open", "closed", "cancelled")
+VALID_DEPARTURE_STATUSES = ("open", "closed", "completed", "cancelled")
 
 DEPARTURE_STATUS_LABELS = {
     "open": "ABIERTA",
     "closed": "CERRADA",
+    "completed": "FINALIZADA",
     "cancelled": "CANCELADA",
 }
 
@@ -90,6 +91,14 @@ class PackageDeparture:
         self.available_slots += qty
         if self.status == "closed" and self.available_slots > 0:
             self.status = "open"
+
+    def finalize(self) -> None:
+        """Marks the departure as completed once all itinerary destinations are finalized."""
+        if self.status == "cancelled":
+            raise ValueError("No se puede finalizar una salida cancelada.")
+        if self.status == "completed":
+            raise ValueError("Esta salida ya se encuentra finalizada.")
+        self.status = "completed"
 
     @property
     def status_label(self) -> str:

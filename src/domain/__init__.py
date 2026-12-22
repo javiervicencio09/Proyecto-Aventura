@@ -16,6 +16,7 @@ from .package_departure import PackageDeparture, VALID_DEPARTURE_STATUSES, DEPAR
 from .travel_package import TravelPackage
 from .passenger import Passenger, VALID_TRAVEL_STATUSES, TRAVEL_STATUS_LABELS
 from .trip_progress import TripProgress, VALID_STAGE_STATUSES, STAGE_STATUS_LABELS
+from .departure_stage import DepartureStage, DepartureStageLog
 from .reservation import Reservation, VALID_RESERVATION_STATUSES, RESERVATION_STATUS_LABELS
 
 __all__ = [
@@ -40,6 +41,8 @@ __all__ = [
     "TripProgress",
     "VALID_STAGE_STATUSES",
     "STAGE_STATUS_LABELS",
+    "DepartureStage",
+    "DepartureStageLog",
     "Reservation",
     "VALID_RESERVATION_STATUSES",
     "RESERVATION_STATUS_LABELS",

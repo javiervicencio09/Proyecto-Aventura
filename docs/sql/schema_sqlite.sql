@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- PHYSICAL DATABASE MODEL v2 - SQLite
 -- System: Viajes Aventura (TI3021 - Unit 4)
--- Convention: SQL and identifiers in English; roles strictly 'admin' and 'client'
+-- Convention: SQL and identifiers in English; roles 'admin', 'assistant', 'client'
 -- ==============================================================================
 
 PRAGMA foreign_keys = ON;
@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
     full_name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
-    role TEXT NOT NULL CHECK (role IN ('admin', 'client')),
+    role TEXT NOT NULL CHECK (role IN ('admin', 'assistant', 'client')),
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS package_departures (
     price REAL NOT NULL CHECK (price > 0),
     total_slots INTEGER NOT NULL CHECK (total_slots > 0),
     available_slots INTEGER NOT NULL CHECK (available_slots >= 0 AND available_slots <= total_slots),
-    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed', 'cancelled')),
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed', 'completed', 'cancelled')),
     FOREIGN KEY (package_id) REFERENCES packages (id) ON DELETE RESTRICT,
     CHECK (end_date >= start_date)
 );
@@ -105,8 +105,40 @@ CREATE TABLE IF NOT EXISTS trip_progress (
     UNIQUE (passenger_id, package_destination_id)
 );
 
+-- 9. Travel Assistant: Sequential Stage Tracking per Departure
+CREATE TABLE IF NOT EXISTS departure_stages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    departure_id INTEGER NOT NULL,
+    package_destination_id INTEGER NOT NULL,
+    stage_status TEXT NOT NULL DEFAULT 'pending' CHECK (stage_status IN ('pending', 'in_progress', 'completed')),
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_by_user_id INTEGER,
+    notes TEXT DEFAULT '',
+    FOREIGN KEY (departure_id) REFERENCES package_departures (id) ON DELETE CASCADE,
+    FOREIGN KEY (package_destination_id) REFERENCES package_destinations (id) ON DELETE RESTRICT,
+    FOREIGN KEY (updated_by_user_id) REFERENCES users (id) ON DELETE SET NULL,
+    UNIQUE (departure_id, package_destination_id)
+);
+
+-- 10. Travel Assistant: Audit Log of Stage Transitions and Trip Finalization
+CREATE TABLE IF NOT EXISTS departure_stage_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    departure_id INTEGER NOT NULL,
+    package_destination_id INTEGER,
+    previous_status TEXT NOT NULL,
+    new_status TEXT NOT NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_by_user_id INTEGER NOT NULL,
+    notes TEXT DEFAULT '',
+    FOREIGN KEY (departure_id) REFERENCES package_departures (id) ON DELETE CASCADE,
+    FOREIGN KEY (package_destination_id) REFERENCES package_destinations (id) ON DELETE RESTRICT,
+    FOREIGN KEY (updated_by_user_id) REFERENCES users (id) ON DELETE RESTRICT
+);
+
 -- Indexes for frequent availability, history, and agency report queries
 CREATE INDEX IF NOT EXISTS idx_departures_package_dates ON package_departures (package_id, start_date, end_date);
 CREATE INDEX IF NOT EXISTS idx_reservations_user ON reservations (user_id, status);
 CREATE INDEX IF NOT EXISTS idx_passengers_status ON reservation_passengers (travel_status);
 CREATE INDEX IF NOT EXISTS idx_progress_passenger ON trip_progress (passenger_id, stage_status);
+CREATE INDEX IF NOT EXISTS idx_dep_stages_departure ON departure_stages (departure_id, stage_status);
+CREATE INDEX IF NOT EXISTS idx_dep_logs_departure ON departure_stage_logs (departure_id, updated_at);

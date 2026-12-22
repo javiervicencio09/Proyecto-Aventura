@@ -109,8 +109,25 @@ class PackageDAO:
                     effective_status,
                 ),
             )
+            departure_id = int(cursor.lastrowid)
+
+            cursor.execute(
+                f"SELECT id FROM package_destinations WHERE package_id = {ph} ORDER BY visit_order ASC",
+                (int(package_id),),
+            )
+            stop_rows = cursor.fetchall()
+            for stop_row in stop_rows:
+                stop_id = stop_row["id"] if isinstance(stop_row, dict) else stop_row[0]
+                cursor.execute(
+                    f"""
+                    INSERT INTO departure_stages (departure_id, package_destination_id, stage_status, notes)
+                    VALUES ({ph}, {ph}, 'pending', '')
+                    """,
+                    (departure_id, int(stop_id)),
+                )
+
             conn.commit()
-            return int(cursor.lastrowid)
+            return departure_id
         except DATABASE_ERRORS as exc:
             conn.rollback()
             raise RuntimeError(f"Error al programar salida del paquete: {exc}")
