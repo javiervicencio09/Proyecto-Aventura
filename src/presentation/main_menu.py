@@ -55,6 +55,8 @@ class ConsoleApplication:
                 )
                 if self.current_user.is_admin():
                     self._show_admin_menu()
+                elif self.current_user.is_assistant():
+                    self._show_assistant_menu()
                 else:
                     self._show_client_menu()
             else:
@@ -894,6 +896,398 @@ class ConsoleApplication:
             print_table(cols, rows)
         except Exception as exc:
             print(f"\n  [ERROR] {exc}")
+        pause()
+
+    def _show_assistant_menu(self) -> None:
+        print_header("Panel Operativo — Asistente de Viajes")
+        print("1. Consultar Paquetes Turísticos y Salidas Programadas")
+        print("2. Registrar Cliente y Asociarlo a un Viaje (Control de Cupos)")
+        print("3. Consultar Pasajeros Asociados a un Viaje")
+        print("4. Actualizar Estado de Destino del Itinerario (Pendiente -> En curso -> Finalizado)")
+        print("5. Consultar Seguimiento General del Viaje y Bitácora")
+        print("6. Finalizar Viaje (Solo con Todos los Destinos Finalizados)")
+        print("0. Cerrar Sesión")
+        print("-" * 78)
+
+        option = prompt_text("Seleccione una opción")
+        if option == "1":
+            self._assistant_list_packages_and_departures()
+        elif option == "2":
+            self._assistant_register_and_assign_client()
+        elif option == "3":
+            self._assistant_list_departure_passengers()
+        elif option == "4":
+            self._assistant_update_destination_stage()
+        elif option == "5":
+            self._assistant_view_departure_tracking()
+        elif option == "6":
+            self._assistant_finalize_trip()
+        elif option == "0":
+            self.current_user = None
+            print("\n  [OK] Sesión cerrada correctamente.")
+            pause()
+        else:
+            print("\n  [!] Opción inválida. Intente nuevamente.")
+            pause()
+
+    def _print_all_departures_table(self) -> List[Dict]:
+        packages = self.package_service.list_packages(only_active=False)
+        flat_departures: List[Dict] = []
+        rows = []
+        for pkg in packages:
+            itinerary = pkg.build_itinerary_snapshot()
+            for dep in pkg.departures:
+                flat_departures.append({"dep": dep, "pkg": pkg, "itinerary": itinerary})
+                rows.append(
+                    [
+                        dep.id,
+                        truncate_text(pkg.name, 22),
+                        truncate_text(itinerary, 26),
+                        f"{dep.start_date} a {dep.end_date}",
+                        f"${dep.price:,.0f}",
+                        f"{dep.available_slots}/{dep.total_slots}",
+                        dep.status_label,
+                    ]
+                )
+        cols = ["ID Salida", "Paquete", "Itinerario", "Fechas", "Precio", "Cupos", "Estado"]
+        print_table(cols, rows)
+        return flat_departures
+
+    def _assistant_list_packages_and_departures(self) -> None:
+        assert self.current_user is not None
+        print_header("Paquetes Turísticos y Salidas Programadas")
+        packages = self.package_service.list_packages(only_active=False)
+        pkg_cols = ["ID", "Paquete", "Itinerario (Orden)", "Costo Base", "Salidas", "Estado"]
+        pkg_rows = [
+            [
+                p.id,
+                truncate_text(p.name, 22),
+                truncate_text(p.build_itinerary_snapshot(), 30),
+                f"${p.base_price:,.0f}",
+                len(p.departures),
+                p.status_label,
+            ]
+            for p in packages
+        ]
+        print_table(pkg_cols, pkg_rows)
+        print("\nDetalle de Salidas Programadas:")
+        self._print_all_departures_table()
+        pause()
+
+    def _assistant_register_and_assign_client(self) -> None:
+        assert self.current_user is not None
+        while True:
+            print_header("Registrar Cliente y Asociar a un Viaje (Control de Cupos)")
+            all_deps = self._print_all_departures_table()
+            if not all_deps:
+                print("\n  [!] No existen salidas programadas.")
+                pause()
+                return
+
+            dep_id = prompt_int("\nIngrese el ID de la Salida (0 para volver)", min_val=0)
+            if dep_id == 0:
+                return
+
+            selected = next((item for item in all_deps if item["dep"].id == dep_id), None)
+            if not selected:
+                print(f"\n  [RECHAZADO] No existe una salida programada con ID {dep_id}. Elija otra salida.")
+                pause()
+                continue
+
+            dep = selected["dep"]
+            if dep.status != "open" or dep.available_slots < 1:
+                print(
+                    f"\n  [RECHAZADO] Sin cupos disponibles en la salida #{dep.id} "
+                    f"(estado: {dep.status_label}, cupos: {dep.available_slots}/{dep.total_slots})."
+                )
+                print("  No se puede continuar con el registro. Elija otra salida.")
+                pause()
+                continue
+
+            pax_count = prompt_int(
+                f"Cantidad de pasajeros a asociar (cupos disponibles: {dep.available_slots}, 0 para volver)",
+                min_val=0,
+            )
+            if pax_count == 0:
+                continue
+            if pax_count > dep.available_slots:
+                print(
+                    f"\n  [RECHAZADO] Cupos insuficientes: solicitó {pax_count} y solo quedan "
+                    f"{dep.available_slots} disponible(s). No se registrará ningún cliente."
+                )
+                pause()
+                continue
+
+            print("\nTipo de cliente titular de la reserva:")
+            print("  1. Registrar un cliente nuevo")
+            print("  2. Asociar un cliente ya registrado")
+            print("  0. Volver a elegir salida")
+            mode = prompt_text("Seleccione una opción")
+            if mode == "0":
+                continue
+            if mode not in ("1", "2"):
+                print("\n  [!] Opción inválida.")
+                pause()
+                continue
+
+            client_name = ""
+            client_email = ""
+            client_password = ""
+            if mode == "1":
+                client_name = prompt_text("Nombre completo del nuevo cliente")
+                client_email = prompt_text("Correo electrónico del nuevo cliente")
+                print("  (Requisitos clave: mín. 8 caracteres, mayúscula, minúscula y número o símbolo)")
+                client_password = prompt_password("Contraseña para el nuevo cliente")
+            else:
+                client_email = prompt_text("Correo electrónico del cliente existente")
+
+            passengers_data = []
+            for idx in range(1, pax_count + 1):
+                print(f"\n  --- Pasajero #{idx} de {pax_count} ---")
+                p_name = prompt_text("  Nombre completo del pasajero")
+                p_doc = prompt_text("  RUT / Pasaporte / Documento")
+                passengers_data.append({"full_name": p_name, "document_id": p_doc})
+
+            try:
+                if mode == "1":
+                    created = self.reservation_service.register_client_and_assign_to_departure(
+                        actor=self.current_user,
+                        departure_id=dep_id,
+                        client_full_name=client_name,
+                        client_email=client_email,
+                        client_password=client_password,
+                        passengers_data=passengers_data,
+                    )
+                else:
+                    created = self.reservation_service.assign_existing_client_to_departure(
+                        actor=self.current_user,
+                        departure_id=dep_id,
+                        client_email=client_email,
+                        passengers_data=passengers_data,
+                    )
+                print(
+                    f"\n  [OK] Reserva #{created.id} confirmada para '{created.user_name}' "
+                    f"({created.passenger_count} pasajero(s), total ${created.total_paid:,.0f})."
+                )
+                print(f"       Itinerario: {created.itinerary_snapshot}")
+                pause()
+                return
+            except Exception as exc:
+                print(f"\n  [RECHAZADO] {exc}")
+                print("  Regresando a la selección de salida sin modificar datos.")
+                pause()
+
+    def _assistant_list_departure_passengers(self) -> None:
+        assert self.current_user is not None
+        print_header("Consultar Pasajeros Asociados a un Viaje")
+        all_deps = self._print_all_departures_table()
+        if not all_deps:
+            print("\n  [!] No existen salidas programadas.")
+            pause()
+            return
+
+        dep_id = prompt_int("\nIngrese el ID de la Salida a consultar (0 para volver)", min_val=0)
+        if dep_id == 0:
+            return
+
+        try:
+            passengers = self.trip_progress_service.list_departure_passengers(self.current_user, dep_id)
+            cols = ["ID Pax", "Pasajero", "Documento", "Estado", "Reserva #", "Cliente Titular", "Responsable"]
+            rows = [
+                [
+                    p["passenger_id"],
+                    truncate_text(p["passenger_name"], 20),
+                    p["document_id"],
+                    p["travel_status_label"],
+                    p["reservation_id"],
+                    truncate_text(p["client_name"], 18),
+                    truncate_text(p["responsible_name"] or "-", 16),
+                ]
+                for p in passengers
+            ]
+            print(f"\nPasajeros asociados a la Salida #{dep_id}:")
+            print_table(cols, rows)
+            print(f"\n  Total de pasajeros activos/completados: {len(passengers)}")
+        except Exception as exc:
+            print(f"\n  [ERROR] {exc}")
+        pause()
+
+    def _print_departure_stages_table(self, tracking: Dict) -> None:
+        print(
+            f"\n  Salida #{tracking['departure_id']} | Paquete: {tracking['package_name']} | "
+            f"Estado: {tracking['status_label']} | Avance: {tracking['completed_stages']}/{tracking['total_stages']} "
+            f"({tracking['progress_percent']}%)"
+        )
+        cols = ["Orden", "Destino", "País", "Estado", "Última Act.", "Responsable", "Notas"]
+        rows = [
+            [
+                s.visit_order,
+                truncate_text(s.destination_name, 20),
+                truncate_text(s.destination_country, 12),
+                s.status_label,
+                s.updated_at or "-",
+                truncate_text(s.responsible_name or "-", 16),
+                truncate_text(s.notes or "-", 20),
+            ]
+            for s in tracking["stages"]
+        ]
+        print_table(cols, rows)
+
+    def _assistant_update_destination_stage(self, preselected_departure_id: Optional[int] = None) -> None:
+        assert self.current_user is not None
+        dep_id = preselected_departure_id
+        if dep_id is None:
+            print_header("Actualizar Estado de Destino del Itinerario")
+            all_deps = self._print_all_departures_table()
+            if not all_deps:
+                print("\n  [!] No existen salidas programadas.")
+                pause()
+                return
+            dep_id = prompt_int("\nIngrese el ID de la Salida (0 para volver)", min_val=0)
+            if dep_id == 0:
+                return
+
+        while True:
+            print_header(f"Gestión Secuencial de Destinos — Salida #{dep_id}")
+            try:
+                tracking = self.trip_progress_service.get_departure_tracking(self.current_user, dep_id)
+            except Exception as exc:
+                print(f"\n  [ERROR] {exc}")
+                pause()
+                return
+
+            self._print_departure_stages_table(tracking)
+            if tracking["status"] in ("completed", "cancelled"):
+                print(f"\n  [!] Esta salida está en estado {tracking['status_label']} y no admite cambios.")
+                pause()
+                return
+
+            visit_order = prompt_int(
+                "\nIngrese el número de Orden del destino a actualizar (0 para volver)",
+                min_val=0,
+            )
+            if visit_order == 0:
+                return
+
+            print("\nNuevo estado del destino:")
+            print("  1. En curso   (requiere destino anterior Finalizado y ningún otro En curso)")
+            print("  2. Finalizado (requiere que este destino esté actualmente En curso)")
+            print("  0. Cancelar y volver a seleccionar etapa")
+            st_opt = prompt_text("Seleccione nuevo estado")
+            if st_opt == "0":
+                continue
+            st_map = {"1": "in_progress", "2": "completed"}
+            if st_opt not in st_map:
+                print("\n  [!] Opción inválida. Regresando a la selección de etapa.")
+                pause()
+                continue
+
+            notes = prompt_text("Observaciones (opcional)", required=False)
+            try:
+                updated = self.trip_progress_service.update_departure_stage(
+                    actor=self.current_user,
+                    departure_id=dep_id,
+                    visit_order=visit_order,
+                    new_status=st_map[st_opt],
+                    notes=notes,
+                )
+                print(
+                    f"\n  [OK] Destino #{updated.visit_order} ({updated.destination_name}) "
+                    f"actualizado a '{updated.status_label}' y registrado en la bitácora."
+                )
+            except Exception as exc:
+                print(f"\n  [RECHAZADO] {exc}")
+                print("  No se aplicó ningún cambio. Corrija la etapa para continuar.")
+            pause()
+
+    def _assistant_view_departure_tracking(self) -> None:
+        assert self.current_user is not None
+        print_header("Seguimiento General del Viaje y Bitácora")
+        all_deps = self._print_all_departures_table()
+        if not all_deps:
+            print("\n  [!] No existen salidas programadas.")
+            pause()
+            return
+
+        dep_id = prompt_int("\nIngrese el ID de la Salida a consultar (0 para volver)", min_val=0)
+        if dep_id == 0:
+            return
+
+        try:
+            tracking = self.trip_progress_service.get_departure_tracking(self.current_user, dep_id)
+            self._print_departure_stages_table(tracking)
+
+            print("\nBitácora Histórica de Actualizaciones:")
+            log_cols = ["Fecha/Hora", "Destino", "Anterior", "Nuevo", "Responsable", "Observaciones"]
+            log_rows = [
+                [
+                    lg.updated_at or "-",
+                    truncate_text(
+                        f"#{lg.visit_order} {lg.destination_name}" if lg.visit_order else lg.destination_name,
+                        22,
+                    ),
+                    lg.previous_label,
+                    lg.new_label,
+                    truncate_text(lg.responsible_name, 16),
+                    truncate_text(lg.notes or "-", 24),
+                ]
+                for lg in tracking["logs"]
+            ]
+            print_table(log_cols, log_rows)
+        except Exception as exc:
+            print(f"\n  [ERROR] {exc}")
+        pause()
+
+    def _assistant_finalize_trip(self) -> None:
+        assert self.current_user is not None
+        print_header("Finalizar Viaje (Cierre de Salida)")
+        all_deps = self._print_all_departures_table()
+        if not all_deps:
+            print("\n  [!] No existen salidas programadas.")
+            pause()
+            return
+
+        dep_id = prompt_int("\nIngrese el ID de la Salida a finalizar (0 para volver)", min_val=0)
+        if dep_id == 0:
+            return
+
+        try:
+            tracking = self.trip_progress_service.get_departure_tracking(self.current_user, dep_id)
+            self._print_departure_stages_table(tracking)
+        except Exception as exc:
+            print(f"\n  [ERROR] {exc}")
+            pause()
+            return
+
+        if not tracking["all_completed"]:
+            try:
+                self.trip_progress_service.finalize_departure_trip(self.current_user, dep_id)
+            except Exception as exc:
+                print(f"\n  [RECHAZADO] {exc}")
+            go_back = prompt_text("¿Desea regresar ahora a actualizar los destinos pendientes? (S/N)").upper()
+            if go_back == "S":
+                self._assistant_update_destination_stage(preselected_departure_id=dep_id)
+            return
+
+        confirm = prompt_text(f"¿Confirma finalizar definitivamente la Salida #{dep_id}? (S/N)").upper()
+        if confirm != "S":
+            print("\n  [!] Operación cancelada.")
+            pause()
+            return
+
+        notes = prompt_text("Observación de cierre (opcional)", required=False)
+        try:
+            res = self.trip_progress_service.finalize_departure_trip(
+                actor=self.current_user,
+                departure_id=dep_id,
+                notes=notes,
+            )
+            print(
+                f"\n  [OK] Viaje finalizado correctamente para Salida #{res['departure_id']} "
+                f"({res['package_name']}). Reservas cerradas: {res['finalized_reservations']}."
+            )
+        except Exception as exc:
+            print(f"\n  [RECHAZADO] {exc}")
         pause()
 
 def start_application() -> None:
