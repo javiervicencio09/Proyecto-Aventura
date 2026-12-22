@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1785" height="625" viewBox="0 0 1785 625">
+<svg xmlns="http://www.w3.org/2000/svg" width="1915" height="625" viewBox="0 0 1915 625">
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
@@ -13,37 +13,36 @@
     <path d="M 0 5 L 7 0 L 14 5 L 7 10 z" fill="#334155"/>
   </marker>
 </defs>
-<rect x="0" y="0" width="1785" height="625" fill="#FFFFFF"/>
-<text x="50.0" y="37.3" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="start">Proceso 4: Gestión de Pasajeros y Seguimiento Secuencial — Asistente de Viajes</text>
-<text x="50.0" y="65.2" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start">Autenticación RBAC, consulta de salidas, registro de clientes con control de cupos, avance ordenado (máx. 1 destino en curso), bitácora y cierre del viaje</text>
-<rect x="40.0" y="85.0" width="1700.0" height="495.0" rx="0" fill="#F1F5F9" stroke="#334155" stroke-width="1.4"/>
+<rect x="0" y="0" width="1915" height="625" fill="#FFFFFF"/>
+<text x="50.0" y="63.3" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="start">Proceso 4: Gestión de Pasajeros y Seguimiento Secuencial — Asistente de Viajes</text>
+<rect x="40.0" y="85.0" width="1830.0" height="495.0" rx="0" fill="#F1F5F9" stroke="#334155" stroke-width="1.4"/>
 <rect x="40.0" y="85.0" width="36.0" height="495.0" fill="#F1F5F9" stroke="#334155" stroke-width="1.4"/>
 <text x="62.0" y="332.5" transform="rotate(-90 62.0 332.5)" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="middle">Viajes Aventura</text>
-<rect x="76.0" y="85.0" width="1664.0" height="175.0" rx="0" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="76.0" y="85.0" width="1794.0" height="175.0" rx="0" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
 <rect x="76.0" y="85.0" width="36.0" height="175.0" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
 <text x="98.0" y="172.5" transform="rotate(-90 98.0 172.5)" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1E293B" text-anchor="middle">Asistente de Viajes</text>
-<ellipse cx="130.0" cy="167.0" rx="18.0" ry="18.0" fill="#F0FDF4" stroke="#15803D" stroke-width="2"/>
+<ellipse cx="144.0" cy="167.0" rx="18.0" ry="18.0" fill="#F0FDF4" stroke="#15803D" stroke-width="2"/>
 <text x="130.0" y="206.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle">Inicio</text>
 <rect x="184.0" y="135.0" width="162.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
 <text x="265.0" y="155.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Iniciar sesión y</text>
 <text x="265.0" y="170.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">consultar paquetes</text>
 <text x="265.0" y="185.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">y salidas</text>
-<rect x="468.0" y="135.0" width="194.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
-<text x="565.0" y="155.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Registrar cliente nuevo,</text>
-<text x="565.0" y="170.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">asociarlo a salida y</text>
-<text x="565.0" y="185.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">consultar pasajeros</text>
-<rect x="891.0" y="135.0" width="212.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
-<text x="997.0" y="155.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Actualizar estado de destino</text>
-<text x="997.0" y="170.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">(Pendiente -&gt; En curso -&gt;</text>
-<text x="997.0" y="185.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Finalizado)</text>
-<rect x="1296.0" y="135.0" width="192.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
-<text x="1392.0" y="155.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Consultar seguimiento</text>
-<text x="1392.0" y="170.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">general y solicitar</text>
-<text x="1392.0" y="185.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">finalizar viaje</text>
-<ellipse cx="1644.0" cy="167.0" rx="18.0" ry="18.0" fill="#FEF2F2" stroke="#B91C1C" stroke-width="4"/>
-<text x="1644.0" y="117.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#334155" text-anchor="middle">Viaje</text>
-<text x="1644.0" y="132.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#334155" text-anchor="middle">finalizado</text>
-<rect x="76.0" y="260.0" width="1664.0" height="320.0" rx="0" fill="#F8FAFC" stroke="#475569" stroke-width="1.4"/>
+<rect x="480.0" y="127.0" width="194.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+<text x="577.0" y="147.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Registrar cliente nuevo,</text>
+<text x="577.0" y="162.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">asociarlo a salida y</text>
+<text x="577.0" y="177.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">consultar pasajeros</text>
+<rect x="920.0" y="121.0" width="212.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+<text x="1026.0" y="141.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Actualizar estado de destino</text>
+<text x="1026.0" y="156.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">(Pendiente -&gt; En curso -&gt;</text>
+<text x="1026.0" y="171.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Finalizado)</text>
+<rect x="1360.0" y="113.0" width="192.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+<text x="1456.0" y="133.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Consultar seguimiento</text>
+<text x="1456.0" y="148.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">general y solicitar</text>
+<text x="1456.0" y="163.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">finalizar viaje</text>
+<ellipse cx="1798.0" cy="159.0" rx="18.0" ry="18.0" fill="#FEF2F2" stroke="#B91C1C" stroke-width="4"/>
+<text x="1798.0" y="113.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#334155" text-anchor="middle">Viaje</text>
+<text x="1798.0" y="128.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#334155" text-anchor="middle">finalizado</text>
+<rect x="76.0" y="260.0" width="1794.0" height="320.0" rx="0" fill="#F8FAFC" stroke="#475569" stroke-width="1.4"/>
 <rect x="76.0" y="260.0" width="36.0" height="320.0" fill="#F8FAFC" stroke="#475569" stroke-width="1.4"/>
 <text x="98.0" y="420.0" transform="rotate(-90 98.0 420.0)" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1E293B" text-anchor="middle">Sistema</text>
 <rect x="184.0" y="308.0" width="162.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
@@ -57,12 +56,12 @@
 <text x="404.0" y="441.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">Denegar acceso</text>
 <text x="404.0" y="456.4" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">(sin permisos)</text>
 <ellipse cx="404.0" cy="520.0" rx="18.0" ry="18.0" fill="#FEF2F2" stroke="#B91C1C" stroke-width="4"/>
-<text x="335.0" y="516.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#7F1D1D" text-anchor="middle">Acceso</text>
-<text x="335.0" y="531.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#7F1D1D" text-anchor="middle">denegado</text>
-<rect x="510.0" y="308.0" width="154.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
-<text x="587.0" y="328.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Verificar cupos</text>
-<text x="587.0" y="343.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">disponibles en</text>
-<text x="587.0" y="358.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">la salida</text>
+<text x="404.0" y="552.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#7F1D1D" text-anchor="middle">Acceso</text>
+<text x="404.0" y="567.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#7F1D1D" text-anchor="middle">denegado</text>
+<rect x="520.0" y="308.0" width="154.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+<text x="597.0" y="328.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Verificar cupos</text>
+<text x="597.0" y="343.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">disponibles en</text>
+<text x="597.0" y="358.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">la salida</text>
 <polygon points="722.0,316.0 746.0,340.0 722.0,364.0 698.0,340.0" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
 <text x="722.0" y="346.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#92400E" text-anchor="middle">×</text>
 <text x="722.0" y="291.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="middle">¿Cupos disponibles?</text>
@@ -73,75 +72,75 @@
 <text x="880.0" y="328.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Crear cliente, asociar</text>
 <text x="880.0" y="343.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">pasajero y descontar</text>
 <text x="880.0" y="358.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">cupo atómicamente</text>
-<rect x="996.0" y="308.0" width="172.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
-<text x="1082.0" y="328.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Validar orden del</text>
-<text x="1082.0" y="343.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">itinerario y máximo</text>
-<text x="1082.0" y="358.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">1 destino En curso</text>
-<polygon points="1226.0,316.0 1250.0,340.0 1226.0,364.0 1202.0,340.0" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
-<text x="1226.0" y="346.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#92400E" text-anchor="middle">×</text>
-<text x="1226.0" y="291.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="middle">¿Transición válida?</text>
-<rect x="1134.0" y="424.0" width="184.0" height="64.0" rx="8" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>
-<text x="1226.0" y="444.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">Rechazar cambio:</text>
-<text x="1226.0" y="459.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">orden inválido o ya</text>
-<text x="1226.0" y="474.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">hay destino En curso</text>
-<rect x="1292.0" y="308.0" width="166.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
-<text x="1375.0" y="328.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Guardar estado,</text>
-<text x="1375.0" y="343.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">sincronizar pasajeros</text>
-<text x="1375.0" y="358.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">y registrar bitácora</text>
-<polygon points="1514.0,316.0 1538.0,340.0 1514.0,364.0 1490.0,340.0" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
-<text x="1514.0" y="346.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#92400E" text-anchor="middle">×</text>
-<text x="1514.0" y="291.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="middle">¿Todos finalizados?</text>
-<rect x="1428.0" y="424.0" width="172.0" height="64.0" rx="8" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>
-<text x="1514.0" y="444.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">Impedir cierre:</text>
-<text x="1514.0" y="459.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">faltan destinos</text>
-<text x="1514.0" y="474.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">por finalizar</text>
-<rect x="1572.0" y="308.0" width="144.0" height="64.0" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5"/>
-<text x="1644.0" y="328.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#14532D" text-anchor="middle">Finalizar viaje</text>
-<text x="1644.0" y="343.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#14532D" text-anchor="middle">(completed) y</text>
-<text x="1644.0" y="358.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#14532D" text-anchor="middle">registrar cierre</text>
-<path d="M 148.0 167.0 L 184.0 167.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="1040.0" y="308.0" width="172.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+<text x="1126.0" y="328.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Validar orden del</text>
+<text x="1126.0" y="343.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">itinerario y máximo</text>
+<text x="1126.0" y="358.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">1 destino En curso</text>
+<polygon points="1278.0,316.0 1302.0,340.0 1278.0,364.0 1254.0,340.0" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+<text x="1278.0" y="346.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#92400E" text-anchor="middle">×</text>
+<text x="1278.0" y="299.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="middle">¿Transición válida?</text>
+<rect x="1186.0" y="424.0" width="184.0" height="64.0" rx="8" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>
+<text x="1278.0" y="444.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">Rechazar cambio:</text>
+<text x="1278.0" y="459.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">orden inválido o ya</text>
+<text x="1278.0" y="474.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">hay destino En curso</text>
+<rect x="1362.0" y="308.0" width="166.0" height="64.0" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+<text x="1445.0" y="328.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">Guardar estado,</text>
+<text x="1445.0" y="343.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">sincronizar pasajeros</text>
+<text x="1445.0" y="358.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="middle">y registrar bitácora</text>
+<polygon points="1614.0,316.0 1638.0,340.0 1614.0,364.0 1590.0,340.0" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+<text x="1614.0" y="346.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#92400E" text-anchor="middle">×</text>
+<text x="1614.0" y="316.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="middle">¿Todos finalizados?</text>
+<rect x="1528.0" y="450.0" width="172.0" height="64.0" rx="8" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>
+<text x="1614.0" y="470.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">Impedir cierre:</text>
+<text x="1614.0" y="485.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">faltan destinos</text>
+<text x="1614.0" y="500.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="middle">por finalizar</text>
+<rect x="1726.0" y="308.0" width="144.0" height="64.0" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5"/>
+<text x="1798.0" y="328.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#14532D" text-anchor="middle">Finalizar viaje</text>
+<text x="1798.0" y="343.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#14532D" text-anchor="middle">(completed) y</text>
+<text x="1798.0" y="358.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#14532D" text-anchor="middle">registrar cierre</text>
+<path d="M 162.0 167.0 L 184.0 167.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M 265.0 199.0 L 265.0 308.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 404.0 316.0 L 400.0 316.0 L 400.0 160.0 L 400.0 159.0 L 480.0 159.0" fill="none" stroke="#15803D" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+<rect x="382.0" y="228.0" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="400.0" y="241.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#15803D" text-anchor="middle">Sí</text>
+<path d="M 596.4 191.0 L 597.0 308.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 632.0 453.0 L 567.6 453.0 L 567.6 191.0 L 503.3 191.0" fill="none" stroke="#B91C1C" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrow-red)"/>
+<rect x="500.4" y="312.0" width="134.4" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="567.6" y="325.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">Elegir otra salida</text>
+<path d="M 880.0 308.0 L 880.0 220.0 L 962.4 220.0 L 962.4 185.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 1079.0 185.0 L 1080.0 185.0 L 1080.0 230.0 L 1126.0 230.0 L 1126.0 308.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 1186.0 456.0 L 1100.7 456.0 L 1100.7 185.0 L 1015.4 185.0" fill="none" stroke="#B91C1C" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrow-red)"/>
+<rect x="1047.1" y="310.5" width="107.2" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="1100.7" y="323.5" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">Corregir etapa</text>
+<path d="M 1445.0 308.0 L 1430.0 308.0 L 1430.0 177.0 L 1429.1 177.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 1552.0 145.0 L 1583.0 145.0 L 1583.0 316.0 L 1614.0 316.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 1614.0 514.0 L 1614.0 540.0 L 994.2 540.0 L 994.2 185.0" fill="none" stroke="#B91C1C" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrow-red)"/>
+<rect x="1233.5" y="530.0" width="141.2" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="1304.1" y="543.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">Continuar recorrido</text>
+<path d="M 1798.0 308.0 L 1798.0 177.0" fill="none" stroke="#15803D" stroke-width="1.5" marker-end="url(#arrow-green)"/>
 <path d="M 346.0 340.0 L 380.0 340.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M 404.0 364.0 L 404.0 418.0" fill="none" stroke="#B91C1C" stroke-width="1.5" marker-end="url(#arrow-red)"/>
 <rect x="386.0" y="381.0" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
 <text x="404.0" y="394.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">No</text>
 <path d="M 404.0 472.0 L 404.0 502.0" fill="none" stroke="#B91C1C" stroke-width="1.5" marker-end="url(#arrow-red)"/>
-<path d="M 428.0 340.0 L 511.0 340.0 L 511.0 199.0 L 510.7 199.0" fill="none" stroke="#15803D" stroke-width="1.5" marker-end="url(#arrow-green)"/>
-<rect x="493.0" y="259.5" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
-<text x="511.0" y="272.5" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#15803D" text-anchor="middle">Sí</text>
-<path d="M 584.4 199.0 L 587.0 308.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M 664.0 340.0 L 698.0 340.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 674.0 340.0 L 698.0 340.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M 722.0 364.0 L 722.0 424.0" fill="none" stroke="#B91C1C" stroke-width="1.5" marker-end="url(#arrow-red)"/>
 <rect x="704.0" y="384.0" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
 <text x="722.0" y="397.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">No</text>
-<path d="M 632.0 453.0 L 632.0 453.0 L 492.0 453.0 L 492.0 199.0 L 491.3 199.0" fill="none" stroke="#B91C1C" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrow-red)"/>
-<rect x="494.8" y="443.0" width="134.4" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
-<text x="562.0" y="456.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">Elegir otra salida</text>
 <path d="M 746.0 340.0 L 792.0 340.0" fill="none" stroke="#15803D" stroke-width="1.5" marker-end="url(#arrow-green)"/>
 <rect x="751.0" y="330.0" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
 <text x="769.0" y="343.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#15803D" text-anchor="middle">Sí</text>
-<path d="M 880.0 308.0 L 906.7 308.0 L 906.7 199.0 L 933.4 199.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M 1050.0 199.0 L 1066.0 199.0 L 1066.0 308.0 L 1082.0 308.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M 1168.0 340.0 L 1202.0 340.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M 1226.0 364.0 L 1226.0 424.0" fill="none" stroke="#B91C1C" stroke-width="1.5" marker-end="url(#arrow-red)"/>
-<rect x="1208.0" y="384.0" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
-<text x="1226.0" y="397.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">No</text>
-<path d="M 1134.0 456.0 L 1134.0 456.0 L 984.0 456.0 L 984.0 199.0 L 986.4 199.0" fill="none" stroke="#B91C1C" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrow-red)"/>
-<rect x="1005.4" y="446.0" width="107.2" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
-<text x="1059.0" y="459.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">Corregir etapa</text>
-<path d="M 1250.0 340.0 L 1292.0 340.0" fill="none" stroke="#15803D" stroke-width="1.5" marker-end="url(#arrow-green)"/>
-<rect x="1253.0" y="330.0" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
-<text x="1271.0" y="343.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#15803D" text-anchor="middle">Sí</text>
-<path d="M 1375.0 308.0 L 1378.7 308.0 L 1378.7 199.0 L 1382.4 199.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M 1459.2 199.0 L 1486.6 199.0 L 1486.6 316.0 L 1514.0 316.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M 1514.0 364.0 L 1514.0 424.0" fill="none" stroke="#B91C1C" stroke-width="1.5" marker-end="url(#arrow-red)"/>
-<rect x="1496.0" y="384.0" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
-<text x="1514.0" y="397.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">No</text>
-<path d="M 1514.0 488.0 L 1514.0 553.0 L 965.0 553.0 L 965.0 199.0 L 965.2 199.0" fill="none" stroke="#B91C1C" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrow-red)"/>
-<rect x="1168.9" y="543.0" width="141.2" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
-<text x="1239.5" y="556.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">Continuar recorrido</text>
-<path d="M 1538.0 340.0 L 1572.0 340.0" fill="none" stroke="#15803D" stroke-width="1.5" marker-end="url(#arrow-green)"/>
-<rect x="1537.0" y="330.0" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
-<text x="1555.0" y="343.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#15803D" text-anchor="middle">Sí</text>
-<path d="M 1644.0 308.0 L 1644.0 185.0" fill="none" stroke="#15803D" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+<path d="M 1212.0 340.0 L 1254.0 340.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 1278.0 364.0 L 1278.0 424.0" fill="none" stroke="#B91C1C" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+<rect x="1260.0" y="384.0" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="1278.0" y="397.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">No</text>
+<path d="M 1302.0 340.0 L 1362.0 340.0" fill="none" stroke="#15803D" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+<rect x="1314.0" y="330.0" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="1332.0" y="343.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#15803D" text-anchor="middle">Sí</text>
+<path d="M 1614.0 364.0 L 1614.0 450.0" fill="none" stroke="#B91C1C" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+<rect x="1596.0" y="397.0" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="1614.0" y="410.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">No</text>
+<path d="M 1638.0 340.0 L 1726.0 340.0" fill="none" stroke="#15803D" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+<rect x="1664.0" y="330.0" width="36.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="1682.0" y="343.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#15803D" text-anchor="middle">Sí</text>
 </svg>
