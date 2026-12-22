@@ -28,6 +28,7 @@ from src.domain import (
     verify_password,
 )
 from src.persistence.connection import close_connection, get_engine, open_connection
+from src.persistence.daos.user_dao import UserDAO
 from src.persistence.database import initialize_database, seed_initial_data
 from src.presentation.console_ui import parse_numeric_amount
 from src.presentation.main_menu import ConsoleApplication
@@ -62,6 +63,7 @@ class TestViajesAventuraLayers(unittest.TestCase):
         cls.trip_progress_service = TripProgressService()
 
         cls.admin_user = cls.auth_service.authenticate("admin@aventura.cl", "Admin1234!")
+        cls.assistant_user = cls.auth_service.authenticate("asistente@aventura.cl", "Asistente1234!")
         cls.client_ana = cls.auth_service.authenticate("cliente@aventura.cl", "Cliente1234!")
         cls.client_pedro = cls.auth_service.authenticate("pedro@aventura.cl", "Cliente1234!")
 
@@ -100,6 +102,8 @@ class TestViajesAventuraLayers(unittest.TestCase):
             "reservations",
             "reservation_passengers",
             "trip_progress",
+            "departure_stages",
+            "departure_stage_logs",
         ]
         for tbl in expected:
             self.assertIn(tbl, tables, f"Table '{tbl}' must exist in Physical Model v2.")
@@ -478,6 +482,211 @@ class TestViajesAventuraLayers(unittest.TestCase):
         self.assertAlmostEqual(parse_numeric_amount("150000,50"), 150000.50)
         self.assertAlmostEqual(parse_numeric_amount("$150.000"), 150000.0)
         self.assertAlmostEqual(parse_numeric_amount("$1.250.000,75"), 1250000.75)
+
+    def test_10_assistant_rbac_and_slot_gated_client_registration(self) -> None:
+        """
+        Verifies Travel Assistant RBAC (Gateway 1) and strict slot validation before
+        creating new client accounts (Gateway 2).
+        """
+        assert self.admin_user is not None
+        assert self.assistant_user is not None
+        assert self.client_ana is not None
+
+        self.assertEqual(self.assistant_user.role, "assistant")
+        self.assertEqual(self.assistant_user.role_label, "ASISTENTE DE VIAJES")
+
+        with self.assertRaises(PermissionDeniedError):
+            self.destination_service.create_destination(
+                self.assistant_user, f"Bloqueado_{uuid.uuid4().hex[:5]}", "Chile", "Desc", 50000
+            )
+
+        pkg = self.package_service.create_package(
+            actor=self.admin_user,
+            name=f"Paquete Asistente Cupos {uuid.uuid4().hex[:5]}",
+            destination_ids=[1, 3],
+            start_date="2027-08-01",
+            end_date="2027-08-05",
+            total_slots=2,
+        )
+        dep_id = pkg.departures[0].id
+        assert dep_id is not None
+
+        with self.assertRaises(PermissionDeniedError):
+            self.trip_progress_service.list_departure_passengers(self.client_ana, dep_id)
+        with self.assertRaises(PermissionDeniedError):
+            self.trip_progress_service.get_departure_tracking(self.client_ana, dep_id)
+        with self.assertRaises(PermissionDeniedError):
+            self.trip_progress_service.update_departure_stage(self.client_ana, dep_id, 1, "in_progress")
+        with self.assertRaises(PermissionDeniedError):
+            self.trip_progress_service.finalize_departure_trip(self.client_ana, dep_id)
+
+        orphan_email = f"sincupo_{uuid.uuid4().hex[:6]}@aventura.cl"
+        with self.assertRaises(ValueError):
+            self.reservation_service.register_client_and_assign_to_departure(
+                actor=self.assistant_user,
+                departure_id=dep_id,
+                client_full_name="Cliente Sin Cupo",
+                client_email=orphan_email,
+                client_password="Cliente1234!",
+                passengers_data=[
+                    {"full_name": "Pax Uno", "document_id": "11.111.111-1"},
+                    {"full_name": "Pax Dos", "document_id": "12.222.222-2"},
+                    {"full_name": "Pax Tres", "document_id": "13.333.333-3"},
+                ],
+            )
+        self.assertIsNone(UserDAO.find_by_email(orphan_email))
+
+        new_email = f"nuevo_{uuid.uuid4().hex[:6]}@aventura.cl"
+        r1 = self.reservation_service.register_client_and_assign_to_departure(
+            actor=self.assistant_user,
+            departure_id=dep_id,
+            client_full_name="Carlos Díaz",
+            client_email=new_email,
+            client_password="Cliente1234!",
+            passengers_data=[{"full_name": "Carlos Díaz", "document_id": "15.111.222-3"}],
+        )
+        self.assertEqual(r1.responsible_user_id, self.assistant_user.id)
+        self.assertIsNotNone(UserDAO.find_by_email(new_email))
+
+        r2 = self.reservation_service.assign_existing_client_to_departure(
+            actor=self.assistant_user,
+            departure_id=dep_id,
+            client_email="pedro@aventura.cl",
+            passengers_data=[{"full_name": "Pedro Gómez", "document_id": "17.333.444-5"}],
+        )
+        self.assertEqual(r2.responsible_user_id, self.assistant_user.id)
+
+        full_email = f"lleno_{uuid.uuid4().hex[:6]}@aventura.cl"
+        with self.assertRaises(ValueError):
+            self.reservation_service.register_client_and_assign_to_departure(
+                actor=self.assistant_user,
+                departure_id=dep_id,
+                client_full_name="Cliente Extra",
+                client_email=full_email,
+                client_password="Cliente1234!",
+                passengers_data=[{"full_name": "Extra", "document_id": "18.444.555-6"}],
+            )
+        self.assertIsNone(UserDAO.find_by_email(full_email))
+
+        paxes = self.trip_progress_service.list_departure_passengers(self.assistant_user, dep_id)
+        self.assertEqual(len(paxes), 2)
+
+    def test_11_assistant_sequential_three_destinations_and_audit_log(self) -> None:
+        """
+        Reproduces the 3-destination sequential example and enforces Gateway 3:
+        - Strict itinerary order (1 -> 2 -> 3)
+        - At most ONE destination 'in_progress' simultaneously per departure
+        - Immutable chronological audit log in 'departure_stage_logs'
+        """
+        assert self.admin_user is not None
+        assert self.assistant_user is not None
+
+        pkg = self.package_service.create_package(
+            actor=self.admin_user,
+            name=f"Circuito 3 Destinos {uuid.uuid4().hex[:5]}",
+            destination_ids=[1, 2, 3],
+            start_date="2027-09-01",
+            end_date="2027-09-10",
+            total_slots=4,
+        )
+        dep_id = pkg.departures[0].id
+        assert dep_id is not None
+
+        self.reservation_service.assign_existing_client_to_departure(
+            actor=self.assistant_user,
+            departure_id=dep_id,
+            client_email="cliente@aventura.cl",
+            passengers_data=[{"full_name": "Ana Martínez", "document_id": "18.111.222-3"}],
+        )
+
+        t0 = self.trip_progress_service.get_departure_tracking(self.assistant_user, dep_id)
+        self.assertEqual([s.stage_status for s in t0["stages"]], ["pending", "pending", "pending"])
+
+        with self.assertRaises(ValueError):
+            self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 2, "in_progress")
+        with self.assertRaises(ValueError):
+            self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 1, "completed")
+
+        self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 1, "in_progress", "Inicio D1")
+        t1 = self.trip_progress_service.get_departure_tracking(self.assistant_user, dep_id)
+        self.assertEqual([s.stage_status for s in t1["stages"]], ["in_progress", "pending", "pending"])
+
+        with self.assertRaises(ValueError):
+            self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 2, "in_progress")
+
+        self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 1, "completed", "Fin D1")
+        with self.assertRaises(ValueError):
+            self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 1, "in_progress")
+        with self.assertRaises(ValueError):
+            self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 3, "in_progress")
+
+        self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 2, "in_progress", "Inicio D2")
+        t2 = self.trip_progress_service.get_departure_tracking(self.assistant_user, dep_id)
+        self.assertEqual([s.stage_status for s in t2["stages"]], ["completed", "in_progress", "pending"])
+
+        self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 2, "completed", "Fin D2")
+        self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 3, "in_progress", "Inicio D3")
+        t3 = self.trip_progress_service.get_departure_tracking(self.assistant_user, dep_id)
+        self.assertEqual([s.stage_status for s in t3["stages"]], ["completed", "completed", "in_progress"])
+
+        self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 3, "completed", "Fin D3")
+        t4 = self.trip_progress_service.get_departure_tracking(self.assistant_user, dep_id)
+        self.assertEqual([s.stage_status for s in t4["stages"]], ["completed", "completed", "completed"])
+        self.assertTrue(t4["all_completed"])
+        self.assertEqual(len(t4["logs"]), 6)
+
+    def test_12_assistant_trip_finalization_gate(self) -> None:
+        """
+        Verifies Gateway 4: trip can ONLY be finalized when ALL destinations are completed,
+        and blocks premature or duplicate finalization.
+        """
+        assert self.admin_user is not None
+        assert self.assistant_user is not None
+
+        pkg = self.package_service.create_package(
+            actor=self.admin_user,
+            name=f"Cierre Viaje {uuid.uuid4().hex[:5]}",
+            destination_ids=[1, 3],
+            start_date="2027-10-01",
+            end_date="2027-10-05",
+            total_slots=3,
+        )
+        dep_id = pkg.departures[0].id
+        assert dep_id is not None
+
+        self.reservation_service.assign_existing_client_to_departure(
+            actor=self.assistant_user,
+            departure_id=dep_id,
+            client_email="cliente@aventura.cl",
+            passengers_data=[{"full_name": "Ana Martínez", "document_id": "18.111.222-3"}],
+        )
+
+        with self.assertRaises(ValueError):
+            self.trip_progress_service.finalize_departure_trip(self.assistant_user, dep_id)
+
+        self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 1, "in_progress")
+        self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 1, "completed")
+        self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 2, "in_progress")
+
+        with self.assertRaises(ValueError):
+            self.trip_progress_service.finalize_departure_trip(self.assistant_user, dep_id)
+
+        self.trip_progress_service.update_departure_stage(self.assistant_user, dep_id, 2, "completed")
+        fin = self.trip_progress_service.finalize_departure_trip(
+            self.assistant_user, dep_id, "Cierre validado"
+        )
+        self.assertEqual(fin["new_status"], "completed")
+        self.assertEqual(fin["finalized_reservations"], 1)
+
+        tracking = self.trip_progress_service.get_departure_tracking(self.assistant_user, dep_id)
+        self.assertEqual(tracking["status"], "completed")
+        self.assertEqual(len(tracking["logs"]), 5)
+
+        paxes = self.trip_progress_service.list_departure_passengers(self.assistant_user, dep_id)
+        self.assertTrue(all(p["travel_status"] == "completed" for p in paxes))
+
+        with self.assertRaises(ValueError):
+            self.trip_progress_service.finalize_departure_trip(self.assistant_user, dep_id)
 
 if __name__ == "__main__":
     unittest.main()
