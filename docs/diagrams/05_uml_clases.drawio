@@ -11,7 +11,7 @@
           <mxGeometry x="50" y="48" width="960" height="26" as="geometry" />
         </mxCell>
         <mxCell id="cls_user" value="User" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;arcSize=4;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="40" y="95" width="325" height="212" as="geometry" />
+          <mxGeometry x="40" y="95" width="325" height="242" as="geometry" />
         </mxCell>
         <mxCell id="u_a" value="- id: int&#10;- full_name: str&#10;- email: str&#10;- password_hash: str&#10;- role: str&#10;- created_at: str" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;spacingBottom=6;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls_user">
           <mxGeometry y="32" width="325" height="106" as="geometry" />
@@ -19,8 +19,8 @@
         <mxCell id="u_sep" value="" style="line;strokeWidth=1;fillColor=none;rotatable=0;points=[];portConstraint=eastwest;strokeColor=#CBD5E1;" vertex="1" parent="cls_user">
           <mxGeometry y="138" width="325" height="8" as="geometry" />
         </mxCell>
-        <mxCell id="u_m" value="+ validate(): None&#10;+ verify_password(plain_password: str): bool&#10;+ is_admin(): bool" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;spacingBottom=6;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls_user">
-          <mxGeometry y="146" width="325" height="64" as="geometry" />
+        <mxCell id="u_m" value="+ validate(): None&#10;+ verify_password(plain_password: str): bool&#10;+ is_admin(): bool&#10;+ is_assistant(): bool&#10;+ can_manage_trips(): bool" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;spacingBottom=6;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls_user">
+          <mxGeometry y="146" width="325" height="96" as="geometry" />
         </mxCell>
         <mxCell id="cls_reservation" value="Reservation" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#0F766E;rounded=1;arcSize=4;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="425" y="95" width="340" height="226" as="geometry" />
@@ -59,7 +59,7 @@
           <mxGeometry y="120" width="370" height="76" as="geometry" />
         </mxCell>
         <mxCell id="cls_departure" value="PackageDeparture" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1E3A8A;fontColor=#FFFFFF;strokeColor=#1E3A8A;rounded=1;arcSize=4;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="425" y="415" width="340" height="240" as="geometry" />
+          <mxGeometry x="425" y="415" width="340" height="258" as="geometry" />
         </mxCell>
         <mxCell id="s_a" value="- id: int&#10;- start_date: str&#10;- end_date: str&#10;- price: float&#10;- total_slots: int&#10;- available_slots: int&#10;- status: str" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;spacingBottom=6;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls_departure">
           <mxGeometry y="32" width="340" height="126" as="geometry" />
@@ -67,8 +67,8 @@
         <mxCell id="s_sep" value="" style="line;strokeWidth=1;fillColor=none;rotatable=0;points=[];portConstraint=eastwest;strokeColor=#CBD5E1;" vertex="1" parent="cls_departure">
           <mxGeometry y="158" width="340" height="8" as="geometry" />
         </mxCell>
-        <mxCell id="s_m" value="+ validate(): None&#10;+ has_availability(requested_slots: int): bool&#10;+ deduct_slots(quantity: int): None&#10;+ restore_slots(quantity: int): None" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;spacingBottom=6;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls_departure">
-          <mxGeometry y="166" width="340" height="74" as="geometry" />
+        <mxCell id="s_m" value="+ validate(): None&#10;+ has_availability(requested_slots: int): bool&#10;+ deduct_slots(quantity: int): None&#10;+ restore_slots(quantity: int): None&#10;+ finalize(): None" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;spacingBottom=6;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls_departure">
+          <mxGeometry y="166" width="340" height="92" as="geometry" />
         </mxCell>
         <mxCell id="cls_package" value="TravelPackage" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1E3A8A;fontColor=#FFFFFF;strokeColor=#1E3A8A;rounded=1;arcSize=4;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="830" y="415" width="365" height="258" as="geometry" />
@@ -131,10 +131,10 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="leg_box" value="Convenciones y Reglas del Modelo POO" style="swimlane;fontStyle=1;align=left;verticalAlign=top;startSize=28;fillColor=#F8FAFC;strokeColor=#CBD5E1;fontColor=#0F172A;rounded=1;arcSize=4;spacingLeft=10;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="40" y="705" width="765" height="160" as="geometry" />
+          <mxGeometry x="40" y="705" width="765" height="180" as="geometry" />
         </mxCell>
-        <mxCell id="leg_body" value="• Roles únicos en User: 'admin' (Administrador) y 'client' (Cliente).&#10;• Multiplicidades clave: 1 TravelPackage compone 2..* ItineraryStop; 1 Reservation incluye 1..* Passenger.&#10;• Composición (◆): las paradas pertenecen al paquete y los pasajeros pertenecen a su reserva.&#10;• Historial inmutable: Destination.retire() desactiva futuras ofertas sin borrar viajes anteriores." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#334155;" vertex="1" parent="leg_box">
-          <mxGeometry y="28" width="765" height="130" as="geometry" />
+        <mxCell id="leg_body" value="• Roles en User: 'admin' (Administrador), 'assistant' (Asistente de Viajes) y 'client' (Cliente).&#10;• Multiplicidades clave: 1 TravelPackage compone 2..* ItineraryStop; 1 Reservation incluye 1..* Passenger.&#10;• Composición (◆): las paradas pertenecen al paquete y los pasajeros pertenecen a su reserva.&#10;• Seguimiento por salida (Sprint 4): DepartureStage y DepartureStageLog validan orden y bitácora.&#10;• Historial inmutable: Destination.retire() desactiva futuras ofertas sin borrar viajes anteriores." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#334155;" vertex="1" parent="leg_box">
+          <mxGeometry y="28" width="765" height="148" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

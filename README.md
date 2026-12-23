@@ -1,6 +1,6 @@
 # Proyecto Viajes Aventura — Sistema Integrado de Gestión Turística
 
-Aplicación para la agencia **"Viajes Aventura"** (*TI3021 — Unidad 4: Programación Orientada a Objeto Seguro*), desarrollada en Python bajo una **arquitectura de 4 capas**, con **código fuente y SQL en inglés**, **interfaz de usuario en español**, control de acceso por rol en los servicios (`admin` y `client`), hashing criptográfico `PBKDF2-HMAC-SHA256` y persistencia relacional dual en **SQLite** y **MySQL**.
+Aplicación para la agencia **"Viajes Aventura"** (*TI3021 — Unidad 4: Programación Orientada a Objeto Seguro*), desarrollada en Python bajo una **arquitectura de 4 capas**, con **código fuente y SQL en inglés**, **interfaz de usuario en español**, control de acceso por rol en los servicios (`admin`, `assistant` y `client`), hashing criptográfico `PBKDF2-HMAC-SHA256` y persistencia relacional dual en **SQLite** y **MySQL**.
 
 ---
 
@@ -30,7 +30,8 @@ Proyecto-Aventura/
 │   │   ├── 04_uml_casos_de_uso.{drawio,svg}
 │   │   ├── 05_uml_clases.{drawio,svg}
 │   │   ├── 06_arquitectura_por_capas.{drawio,svg}
-│   │   └── 07_modelo_fisico_v2.{drawio,svg}
+│   │   ├── 07_modelo_fisico_v2.{drawio,svg}
+│   │   └── 08_bpmn_asistente_viajes.{drawio,svg}
 │   └── sql/                        # Scripts DDL v2 y datos de validación con hashes reales
 │       ├── schema_sqlite.sql
 │       ├── schema_mysql.sql
@@ -59,6 +60,7 @@ Proyecto-Aventura/
 │   │   ├── travel_package.py       # TravelPackage (add_stop, calculate_base_price, validate_itinerary)
 │   │   ├── passenger.py            # Passenger (update_status)
 │   │   ├── trip_progress.py        # TripProgress (record_progress)
+│   │   ├── departure_stage.py      # DepartureStage y DepartureStageLog (Asistente de Viajes)
 │   │   └── reservation.py          # Reservation (confirm, cancel, snapshots históricos)
 │   │
 │   └── persistence/                # 4. CAPA DE PERSISTENCIA (Conexión .env y DAOs Parametrizados)
@@ -69,10 +71,11 @@ Proyecto-Aventura/
 │           ├── destination_dao.py
 │           ├── package_dao.py
 │           ├── reservation_dao.py
-│           └── trip_progress_dao.py
+│           ├── trip_progress_dao.py
+│           └── departure_stage_dao.py
 │
 └── tests/
-    └── test_layers.py              # Suite de 9 pruebas automatizadas cubriendo las 4 capas y 3 hitos
+    └── test_layers.py              # Suite de 12 pruebas automatizadas cubriendo las 4 capas, 3 hitos y Asistente de Viajes
 ```
 
 ---
@@ -115,7 +118,7 @@ copy .env.example .env
 ```bash
 python -m unittest tests/test_layers.py -v
 ```
-Comprueba conexión y creación de las **8 tablas v2**, hashing `PBKDF2`, validación de entidades POO, permisos RBAC en servicios, CRUD de destinos con retiro lógico, paquetes con ≥ 2 destinos y múltiples salidas, el **Mini Desafío de 3 cupos**, inmutabilidad histórica de reservas, seguimiento sincronizado por etapas y reportes filtrados (`Ran 9 tests ... OK`).
+Comprueba conexión y creación de las **10 tablas**, hashing `PBKDF2`, validación de entidades POO, permisos RBAC en servicios (`admin`, `assistant`, `client`), CRUD de destinos con retiro lógico, paquetes con ≥ 2 destinos y múltiples salidas, el **Mini Desafío de 3 cupos**, inmutabilidad histórica de reservas, seguimiento secuencial por destino (máx. 1 destino `En curso`, orden estricto, bitácora y cierre del viaje) y reportes filtrados (`Ran 12 tests ... OK`).
 
 ### 2. Demostración Interactiva de los 4 Pasos Integrados (Sprint 3)
 Inicie la aplicación:
@@ -127,6 +130,7 @@ python main.py
 | Rol | Correo Electrónico | Contraseña | Permisos principales |
 | :--- | :--- | :--- | :--- |
 | **Administrador** | `admin@aventura.cl` | `Admin1234!` | CRUD de destinos, paquetes y salidas, registro de etapas de viaje, reporte filtrado de pasajeros y listado de usuarios. |
+| **Asistente de Viajes** | `asistente@aventura.cl` | `Asistente1234!` | Consulta de paquetes/salidas, registro y asociación de clientes con control de cupos, consulta de pasajeros por salida, avance secuencial de destinos (`Pendiente` → `En curso` → `Finalizado`), bitácora y cierre del viaje. |
 | **Cliente (Ana)** | `cliente@aventura.cl` | `Cliente1234!` | Consulta de salidas abiertas, reservas multipasajero, consulta de historial/avance por etapas y cancelación propia. |
 | **Cliente (Pedro)** | `pedro@aventura.cl` | `Cliente1234!` | Segunda cuenta cliente lista para demostrar control de cupos (Mini Desafío) y aislamiento de reservas entre clientes. |
 

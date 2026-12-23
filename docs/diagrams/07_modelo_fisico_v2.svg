@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1855" height="840" viewBox="0 0 1855 840">
+<svg xmlns="http://www.w3.org/2000/svg" width="1885" height="1080" viewBox="0 0 1885 1080">
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
@@ -13,7 +13,7 @@
     <path d="M 0 5 L 7 0 L 14 5 L 7 10 z" fill="#334155"/>
   </marker>
 </defs>
-<rect x="0" y="0" width="1855" height="840" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1885" height="1080" fill="#FFFFFF"/>
 <text x="50.0" y="42.0" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="#0F172A" text-anchor="start">Viajes Aventura — Physical Database Model (v2 · SQLite &amp; MySQL)</text>
 <rect x="40.0" y="80.0" width="345.0" height="188.0" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.4"/>
 <rect x="40.0" y="80.0" width="345.0" height="32.0" rx="6" fill="#1E3A5F" stroke="#1E3A5F" stroke-width="1.4"/>
@@ -27,7 +27,7 @@
 <rect x="40.0" y="190.0" width="345.0" height="26.0" fill="#F8FAFC" stroke="none"/>
 <text x="50.0" y="206.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">password_hash : VARCHAR(255) NOT NULL</text>
 <rect x="40.0" y="216.0" width="345.0" height="26.0" fill="#FFFFFF" stroke="none"/>
-<text x="50.0" y="232.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">role : ENUM(&#x27;admin&#x27;,&#x27;client&#x27;) NOT NULL</text>
+<text x="50.0" y="232.5" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#0F172A" text-anchor="start">role : ENUM(&#x27;admin&#x27;,&#x27;assistant&#x27;,&#x27;client&#x27;) NOT NULL</text>
 <rect x="40.0" y="242.0" width="345.0" height="26.0" fill="#F8FAFC" stroke="none"/>
 <text x="50.0" y="258.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">created_at : DATETIME NOT NULL</text>
 <rect x="435.0" y="80.0" width="475.0" height="292.0" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
@@ -66,24 +66,24 @@
 <text x="970.0" y="206.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">document_id : VARCHAR(30) NOT NULL</text>
 <rect x="960.0" y="216.0" width="435.0" height="26.0" fill="#FFFFFF" stroke="none"/>
 <text x="970.0" y="232.5" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#0F172A" text-anchor="start">travel_status : ENUM(&#x27;pending&#x27;,&#x27;traveling&#x27;,&#x27;completed&#x27;,&#x27;cancelled&#x27;)</text>
-<rect x="1445.0" y="80.0" width="365.0" height="240.0" rx="6" fill="#FFFFFF" stroke="#7C2D12" stroke-width="1.4"/>
-<rect x="1445.0" y="80.0" width="365.0" height="32.0" rx="6" fill="#7C2D12" stroke="#7C2D12" stroke-width="1.4"/>
-<text x="1627.5" y="100.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">trip_progress</text>
-<rect x="1445.0" y="112.0" width="365.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<rect x="1445.0" y="80.0" width="395.0" height="240.0" rx="6" fill="#FFFFFF" stroke="#7C2D12" stroke-width="1.4"/>
+<rect x="1445.0" y="80.0" width="395.0" height="32.0" rx="6" fill="#7C2D12" stroke="#7C2D12" stroke-width="1.4"/>
+<text x="1642.5" y="100.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">trip_progress</text>
+<rect x="1445.0" y="112.0" width="395.0" height="26.0" fill="#FFFFFF" stroke="none"/>
 <text x="1455.0" y="128.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="start">[PK] id : INT AUTO_INCREMENT</text>
-<rect x="1445.0" y="138.0" width="365.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<rect x="1445.0" y="138.0" width="395.0" height="26.0" fill="#F8FAFC" stroke="none"/>
 <text x="1455.0" y="154.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">[FK] reservation_id : INT NOT NULL</text>
-<rect x="1445.0" y="164.0" width="365.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<rect x="1445.0" y="164.0" width="395.0" height="26.0" fill="#FFFFFF" stroke="none"/>
 <text x="1455.0" y="180.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">[FK] passenger_id : INT NOT NULL</text>
-<rect x="1445.0" y="190.0" width="365.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<rect x="1445.0" y="190.0" width="395.0" height="26.0" fill="#F8FAFC" stroke="none"/>
 <text x="1455.0" y="206.8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">[FK] package_destination_id : INT NOT NULL</text>
-<rect x="1445.0" y="216.0" width="365.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<rect x="1445.0" y="216.0" width="395.0" height="26.0" fill="#FFFFFF" stroke="none"/>
 <text x="1455.0" y="232.5" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#0F172A" text-anchor="start">stage_status : ENUM(&#x27;pending&#x27;,&#x27;in_progress&#x27;,&#x27;completed&#x27;)</text>
-<rect x="1445.0" y="242.0" width="365.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<rect x="1445.0" y="242.0" width="395.0" height="26.0" fill="#F8FAFC" stroke="none"/>
 <text x="1455.0" y="258.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">updated_at : DATETIME NOT NULL</text>
-<rect x="1445.0" y="268.0" width="365.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<rect x="1445.0" y="268.0" width="395.0" height="26.0" fill="#FFFFFF" stroke="none"/>
 <text x="1455.0" y="284.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">[FK] updated_by_user_id : INT NOT NULL</text>
-<rect x="1445.0" y="294.0" width="365.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<rect x="1445.0" y="294.0" width="395.0" height="26.0" fill="#F8FAFC" stroke="none"/>
 <text x="1455.0" y="310.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">notes : TEXT</text>
 <rect x="40.0" y="485.0" width="345.0" height="188.0" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.4"/>
 <rect x="40.0" y="485.0" width="345.0" height="32.0" rx="6" fill="#1E3A5F" stroke="#1E3A5F" stroke-width="1.4"/>
@@ -124,25 +124,61 @@
 <text x="970.0" y="611.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">base_price : DECIMAL(10,2) NOT NULL CHECK (&gt;0)</text>
 <rect x="960.0" y="621.0" width="435.0" height="26.0" fill="#FFFFFF" stroke="none"/>
 <text x="970.0" y="637.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">is_active : TINYINT(1) NOT NULL DEFAULT 1</text>
-<rect x="1445.0" y="485.0" width="365.0" height="240.0" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.4"/>
-<rect x="1445.0" y="485.0" width="365.0" height="32.0" rx="6" fill="#1E3A5F" stroke="#1E3A5F" stroke-width="1.4"/>
-<text x="1627.5" y="505.6" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">package_departures</text>
-<rect x="1445.0" y="517.0" width="365.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<rect x="1445.0" y="485.0" width="395.0" height="240.0" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.4"/>
+<rect x="1445.0" y="485.0" width="395.0" height="32.0" rx="6" fill="#1E3A5F" stroke="#1E3A5F" stroke-width="1.4"/>
+<text x="1642.5" y="505.6" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">package_departures</text>
+<rect x="1445.0" y="517.0" width="395.0" height="26.0" fill="#FFFFFF" stroke="none"/>
 <text x="1455.0" y="533.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="start">[PK] id : INT AUTO_INCREMENT</text>
-<rect x="1445.0" y="543.0" width="365.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<rect x="1445.0" y="543.0" width="395.0" height="26.0" fill="#F8FAFC" stroke="none"/>
 <text x="1455.0" y="559.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">[FK] package_id : INT NOT NULL</text>
-<rect x="1445.0" y="569.0" width="365.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<rect x="1445.0" y="569.0" width="395.0" height="26.0" fill="#FFFFFF" stroke="none"/>
 <text x="1455.0" y="585.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">start_date : DATE NOT NULL</text>
-<rect x="1445.0" y="595.0" width="365.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<rect x="1445.0" y="595.0" width="395.0" height="26.0" fill="#F8FAFC" stroke="none"/>
 <text x="1455.0" y="611.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">end_date : DATE NOT NULL CHECK (&gt;=start_date)</text>
-<rect x="1445.0" y="621.0" width="365.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<rect x="1445.0" y="621.0" width="395.0" height="26.0" fill="#FFFFFF" stroke="none"/>
 <text x="1455.0" y="637.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">price : DECIMAL(10,2) NOT NULL CHECK (&gt;0)</text>
-<rect x="1445.0" y="647.0" width="365.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<rect x="1445.0" y="647.0" width="395.0" height="26.0" fill="#F8FAFC" stroke="none"/>
 <text x="1455.0" y="663.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">total_slots : INT NOT NULL CHECK (&gt;0)</text>
-<rect x="1445.0" y="673.0" width="365.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<rect x="1445.0" y="673.0" width="395.0" height="26.0" fill="#FFFFFF" stroke="none"/>
 <text x="1455.0" y="689.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">available_slots : INT NOT NULL CHECK (0..total)</text>
-<rect x="1445.0" y="699.0" width="365.0" height="26.0" fill="#F8FAFC" stroke="none"/>
-<text x="1455.0" y="715.5" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#0F172A" text-anchor="start">status : ENUM(&#x27;open&#x27;,&#x27;closed&#x27;,&#x27;cancelled&#x27;)</text>
+<rect x="1445.0" y="699.0" width="395.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<text x="1455.0" y="715.5" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#0F172A" text-anchor="start">status : ENUM(&#x27;open&#x27;,&#x27;closed&#x27;,&#x27;completed&#x27;,&#x27;cancelled&#x27;)</text>
+<rect x="435.0" y="775.0" width="475.0" height="214.0" rx="6" fill="#FFFFFF" stroke="#14532D" stroke-width="1.4"/>
+<rect x="435.0" y="775.0" width="475.0" height="32.0" rx="6" fill="#14532D" stroke="#14532D" stroke-width="1.4"/>
+<text x="672.5" y="795.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">departure_stages</text>
+<rect x="435.0" y="807.0" width="475.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<text x="445.0" y="823.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="start">[PK] id : INT AUTO_INCREMENT</text>
+<rect x="435.0" y="833.0" width="475.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<text x="445.0" y="849.5" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#0F172A" text-anchor="start">[FK] departure_id : INT NOT NULL (ON DELETE CASCADE)</text>
+<rect x="435.0" y="859.0" width="475.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<text x="445.0" y="875.5" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#0F172A" text-anchor="start">[FK] package_destination_id : INT NOT NULL | UQ(dep,dest)</text>
+<rect x="435.0" y="885.0" width="475.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<text x="445.0" y="901.5" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#0F172A" text-anchor="start">stage_status : ENUM(&#x27;pending&#x27;,&#x27;in_progress&#x27;,&#x27;completed&#x27;)</text>
+<rect x="435.0" y="911.0" width="475.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<text x="445.0" y="927.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">updated_at : DATETIME NOT NULL</text>
+<rect x="435.0" y="937.0" width="475.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<text x="445.0" y="953.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">[FK] updated_by_user_id : INT NULL</text>
+<rect x="435.0" y="963.0" width="475.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<text x="445.0" y="979.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">notes : TEXT</text>
+<rect x="960.0" y="775.0" width="475.0" height="240.0" rx="6" fill="#FFFFFF" stroke="#14532D" stroke-width="1.4"/>
+<rect x="960.0" y="775.0" width="475.0" height="32.0" rx="6" fill="#14532D" stroke="#14532D" stroke-width="1.4"/>
+<text x="1197.5" y="795.5" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">departure_stage_logs</text>
+<rect x="960.0" y="807.0" width="475.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<text x="970.0" y="823.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="start">[PK] id : INT AUTO_INCREMENT</text>
+<rect x="960.0" y="833.0" width="475.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<text x="970.0" y="849.5" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="normal" fill="#0F172A" text-anchor="start">[FK] departure_id : INT NOT NULL (ON DELETE CASCADE)</text>
+<rect x="960.0" y="859.0" width="475.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<text x="970.0" y="875.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">[FK] package_destination_id : INT NULL</text>
+<rect x="960.0" y="885.0" width="475.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<text x="970.0" y="901.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">previous_status : VARCHAR(30) NOT NULL</text>
+<rect x="960.0" y="911.0" width="475.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<text x="970.0" y="927.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">new_status : VARCHAR(30) NOT NULL</text>
+<rect x="960.0" y="937.0" width="475.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<text x="970.0" y="953.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">updated_at : DATETIME NOT NULL</text>
+<rect x="960.0" y="963.0" width="475.0" height="26.0" fill="#FFFFFF" stroke="none"/>
+<text x="970.0" y="979.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">[FK] updated_by_user_id : INT NOT NULL</text>
+<rect x="960.0" y="989.0" width="475.0" height="26.0" fill="#F8FAFC" stroke="none"/>
+<text x="970.0" y="1005.9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">notes : TEXT</text>
 <path d="M 385.0 174.0 L 410.0 174.0 L 410.0 226.0 L 435.0 226.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
 <rect x="387.0" y="190.0" width="46.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
 <text x="410.0" y="203.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#475569" text-anchor="middle">1 : N</text>
@@ -167,4 +203,10 @@
 <path d="M 910.0 553.0 L 672.0 553.0 L 672.0 405.0 L 1627.0 405.0 L 1627.0 200.0 L 1445.0 200.0" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
 <rect x="1126.5" y="395.0" width="46.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
 <text x="1149.5" y="408.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#94A3B8" text-anchor="middle">1 : N</text>
+<path d="M 1543.8 725.0 L 1226.9 725.0 L 1226.9 882.0 L 910.0 882.0" fill="none" stroke="#15803D" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+<rect x="1203.9" y="793.5" width="46.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="1226.9" y="806.5" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#15803D" text-anchor="middle">1 : N</text>
+<path d="M 1642.5 725.0 L 1538.8 725.0 L 1538.8 895.0 L 1435.0 895.0" fill="none" stroke="#15803D" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+<rect x="1515.8" y="800.0" width="46.0" height="18" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+<text x="1538.8" y="813.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#15803D" text-anchor="middle">1 : N</text>
 </svg>

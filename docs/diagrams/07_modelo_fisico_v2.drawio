@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram id="viajes-aventura-erd-v2" name="Viajes Aventura - Modelo Fisico v2">
-    <mxGraphModel dx="1450" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1840" pageHeight="840" math="0" shadow="0">
+    <mxGraphModel dx="1450" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1880" pageHeight="1080" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -22,7 +22,7 @@
         <mxCell id="u_3" value="password_hash : VARCHAR(255) NOT NULL" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_users">
           <mxGeometry y="110" width="345" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="u_4" value="role : ENUM('admin','client') NOT NULL" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_users">
+        <mxCell id="u_4" value="role : ENUM('admin','assistant','client') NOT NULL" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=10;" vertex="1" parent="tbl_users">
           <mxGeometry y="136" width="345" height="26" as="geometry" />
         </mxCell>
         <mxCell id="u_5" value="created_at : DATETIME NOT NULL" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_users">
@@ -80,31 +80,31 @@
           <mxGeometry y="136" width="435" height="26" as="geometry" />
         </mxCell>
         <mxCell id="tbl_progress" value="trip_progress" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#7C2D12;fontColor=#FFFFFF;strokeColor=#7C2D12;rounded=1;arcSize=4;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="1445" y="80" width="365" height="240" as="geometry" />
+          <mxGeometry x="1445" y="80" width="395" height="240" as="geometry" />
         </mxCell>
         <mxCell id="tp_0" value="[PK] id : INT AUTO_INCREMENT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_progress">
-          <mxGeometry y="32" width="365" height="26" as="geometry" />
+          <mxGeometry y="32" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="tp_1" value="[FK] reservation_id : INT NOT NULL" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_progress">
-          <mxGeometry y="58" width="365" height="26" as="geometry" />
+          <mxGeometry y="58" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="tp_2" value="[FK] passenger_id : INT NOT NULL" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_progress">
-          <mxGeometry y="84" width="365" height="26" as="geometry" />
+          <mxGeometry y="84" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="tp_3" value="[FK] package_destination_id : INT NOT NULL" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_progress">
-          <mxGeometry y="110" width="365" height="26" as="geometry" />
+          <mxGeometry y="110" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="tp_4" value="stage_status : ENUM('pending','in_progress','completed')" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=10;" vertex="1" parent="tbl_progress">
-          <mxGeometry y="136" width="365" height="26" as="geometry" />
+          <mxGeometry y="136" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="tp_5" value="updated_at : DATETIME NOT NULL" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_progress">
-          <mxGeometry y="162" width="365" height="26" as="geometry" />
+          <mxGeometry y="162" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="tp_6" value="[FK] updated_by_user_id : INT NOT NULL" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_progress">
-          <mxGeometry y="188" width="365" height="26" as="geometry" />
+          <mxGeometry y="188" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="tp_7" value="notes : TEXT" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_progress">
-          <mxGeometry y="214" width="365" height="26" as="geometry" />
+          <mxGeometry y="214" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="tbl_destinations" value="destinations" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#1E3A5F;fontColor=#FFFFFF;strokeColor=#1E3A5F;rounded=1;arcSize=4;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="40" y="485" width="345" height="188" as="geometry" />
@@ -161,31 +161,31 @@
           <mxGeometry y="136" width="435" height="26" as="geometry" />
         </mxCell>
         <mxCell id="tbl_departures" value="package_departures" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#1E3A5F;fontColor=#FFFFFF;strokeColor=#1E3A5F;rounded=1;arcSize=4;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="1445" y="485" width="365" height="240" as="geometry" />
+          <mxGeometry x="1445" y="485" width="395" height="240" as="geometry" />
         </mxCell>
         <mxCell id="dep_0" value="[PK] id : INT AUTO_INCREMENT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_departures">
-          <mxGeometry y="32" width="365" height="26" as="geometry" />
+          <mxGeometry y="32" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="dep_1" value="[FK] package_id : INT NOT NULL" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_departures">
-          <mxGeometry y="58" width="365" height="26" as="geometry" />
+          <mxGeometry y="58" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="dep_2" value="start_date : DATE NOT NULL" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_departures">
-          <mxGeometry y="84" width="365" height="26" as="geometry" />
+          <mxGeometry y="84" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="dep_3" value="end_date : DATE NOT NULL CHECK (&gt;=start_date)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_departures">
-          <mxGeometry y="110" width="365" height="26" as="geometry" />
+          <mxGeometry y="110" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="dep_4" value="price : DECIMAL(10,2) NOT NULL CHECK (&gt;0)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_departures">
-          <mxGeometry y="136" width="365" height="26" as="geometry" />
+          <mxGeometry y="136" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="dep_5" value="total_slots : INT NOT NULL CHECK (&gt;0)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_departures">
-          <mxGeometry y="162" width="365" height="26" as="geometry" />
+          <mxGeometry y="162" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="dep_6" value="available_slots : INT NOT NULL CHECK (0..total)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_departures">
-          <mxGeometry y="188" width="365" height="26" as="geometry" />
+          <mxGeometry y="188" width="395" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="dep_7" value="status : ENUM('open','closed','cancelled')" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=10;" vertex="1" parent="tbl_departures">
-          <mxGeometry y="214" width="365" height="26" as="geometry" />
+        <mxCell id="dep_7" value="status : ENUM('open','closed','completed','cancelled')" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=10;" vertex="1" parent="tbl_departures">
+          <mxGeometry y="214" width="395" height="26" as="geometry" />
         </mxCell>
         <mxCell id="rel_u_res" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#475569;" edge="1" parent="1" source="tbl_users" target="tbl_reservations">
           <mxGeometry relative="1" as="geometry" />
@@ -220,6 +220,63 @@
               <mxPoint x="1627" y="405" />
             </Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_dep_stages" value="departure_stages" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#14532D;fontColor=#FFFFFF;strokeColor=#14532D;rounded=1;arcSize=4;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="435" y="775" width="475" height="214" as="geometry" />
+        </mxCell>
+        <mxCell id="ds_0" value="[PK] id : INT AUTO_INCREMENT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_dep_stages">
+          <mxGeometry y="32" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ds_1" value="[FK] departure_id : INT NOT NULL (ON DELETE CASCADE)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=10;" vertex="1" parent="tbl_dep_stages">
+          <mxGeometry y="58" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ds_2" value="[FK] package_destination_id : INT NOT NULL | UQ(dep,dest)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=10;" vertex="1" parent="tbl_dep_stages">
+          <mxGeometry y="84" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ds_3" value="stage_status : ENUM('pending','in_progress','completed')" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=10;" vertex="1" parent="tbl_dep_stages">
+          <mxGeometry y="110" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ds_4" value="updated_at : DATETIME NOT NULL" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=11;" vertex="1" parent="tbl_dep_stages">
+          <mxGeometry y="136" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ds_5" value="[FK] updated_by_user_id : INT NULL" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=11;" vertex="1" parent="tbl_dep_stages">
+          <mxGeometry y="162" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ds_6" value="notes : TEXT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=11;" vertex="1" parent="tbl_dep_stages">
+          <mxGeometry y="188" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_dep_logs" value="departure_stage_logs" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#14532D;fontColor=#FFFFFF;strokeColor=#14532D;rounded=1;arcSize=4;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="960" y="775" width="475" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="dl_0" value="[PK] id : INT AUTO_INCREMENT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_dep_logs">
+          <mxGeometry y="32" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="dl_1" value="[FK] departure_id : INT NOT NULL (ON DELETE CASCADE)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=10;" vertex="1" parent="tbl_dep_logs">
+          <mxGeometry y="58" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="dl_2" value="[FK] package_destination_id : INT NULL" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=11;" vertex="1" parent="tbl_dep_logs">
+          <mxGeometry y="84" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="dl_3" value="previous_status : VARCHAR(30) NOT NULL" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=11;" vertex="1" parent="tbl_dep_logs">
+          <mxGeometry y="110" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="dl_4" value="new_status : VARCHAR(30) NOT NULL" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=11;" vertex="1" parent="tbl_dep_logs">
+          <mxGeometry y="136" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="dl_5" value="updated_at : DATETIME NOT NULL" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=11;" vertex="1" parent="tbl_dep_logs">
+          <mxGeometry y="162" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="dl_6" value="[FK] updated_by_user_id : INT NOT NULL" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=11;" vertex="1" parent="tbl_dep_logs">
+          <mxGeometry y="188" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="dl_7" value="notes : TEXT" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=0;fontSize=11;" vertex="1" parent="tbl_dep_logs">
+          <mxGeometry y="214" width="475" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_dep_ds" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.25;exitY=1;entryX=1;entryY=0.5;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#15803D;" edge="1" parent="1" source="tbl_departures" target="tbl_dep_stages">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_dep_dl" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=1;entryY=0.5;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#15803D;" edge="1" parent="1" source="tbl_departures" target="tbl_dep_logs">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

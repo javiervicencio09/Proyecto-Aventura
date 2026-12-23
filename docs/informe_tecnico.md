@@ -13,16 +13,17 @@
 
 ### 1.1. Problema, Objetivo y Alcance
 - **Necesidad de la agencia:** La agencia turística *Viajes Aventura* requería reemplazar registros dispersos por un sistema persistente y seguro capaz de mantener un catálogo reutilizable de destinos conservando viajes históricos (Hito 1), armar paquetes con al menos dos destinos ordenados y múltiples fechas de salida con cupos propios (Hito 2), y gestionar reservas multipasajero autenticadas con seguimiento por etapas y reportes por período/estado (Hito 3).
-- **Objetivo del sistema:** Construir una aplicación en Python organizada bajo arquitectura por capas y POO segura, con persistencia relacional intercambiable entre **SQLite** y **MySQL**, control de acceso basado en roles (`admin` y `client`) y preservación inmutable del historial comercial.
-- **Alcance implementado:** Cubre íntegramente los tres hitos funcionales para los roles **Administrador** y **Cliente**, excluyendo pasarelas de pago bancarias externas y centralizando la operación en una interfaz de consola en español sobre código fuente e identificadores SQL 100% en inglés.
+- **Objetivo del sistema:** Construir una aplicación en Python organizada bajo arquitectura por capas y POO segura, con persistencia relacional intercambiable entre **SQLite** y **MySQL**, control de acceso basado en roles (`admin`, `assistant` y `client`) y preservación inmutable del historial comercial.
+- **Alcance implementado:** Cubre íntegramente los tres hitos funcionales y la ampliación operativa del rol **Asistente de Viajes** (`admin`, `assistant` y `client`), excluyendo pasarelas de pago bancarias externas y centralizando la operación en una interfaz de consola en español sobre código fuente e identificadores SQL 100% en inglés.
 
 ### 1.2. Resumen de Requerimientos Priorizados y Criterios de Aceptación
-- **Decisión del equipo:** Formular `14` Requerimientos Funcionales (`RF-01` a `RF-14`) y `6` Requerimientos No Funcionales (`RNF-01` a `RNF-06`) priorizados y asociados a criterios de aceptación observables en consola y base de datos.
+- **Decisión del equipo:** Formular `21` Requerimientos Funcionales (`RF-01` a `RF-21`) y `6` Requerimientos No Funcionales (`RNF-01` a `RNF-06`) priorizados y asociados a criterios de aceptación observables en consola y base de datos.
 - **Evidencia del proyecto:** Matriz completa en [`docs/requerimientos.md`](./requerimientos.md).
 - **Resultado comprobado:** Cada requerimiento cuenta con validación automatizada en [`tests/test_layers.py`](../tests/test_layers.py), destacando:
   - *Hito 1 (`RF-01..04`):* Alta, consulta, búsqueda, edición, retiro lógico (`is_active = 0`) y bloqueo de eliminación física si el destino participa en paquetes.
   - *Hito 2 (`RF-05..08`):* Paquetes con ≥ 2 destinos activos ordenados (`visit_order`), cálculo automático de costo base y múltiples salidas programadas (`package_departures`).
   - *Hito 3 (`RF-09..14`):* Registro/login con hashing `PBKDF2-HMAC-SHA256`, permisos en servicios, reserva atómica para `1..N` pasajeros con snapshot histórico, avance por etapas con responsable/fecha y reporte filtrado de pasajeros.
+  - *Sprint 4 — Asistente de Viajes (`RF-15..21`):* Autenticación RBAC del rol `assistant`, consulta de salidas/pasajeros, registro y asociación de clientes validando cupos antes de crear cuentas, avance secuencial estricto por destino (`Pendiente` → `En curso` → `Finalizado`) con máximo 1 destino `En curso` por salida, bitácora histórica (`departure_stage_logs`) y cierre del viaje condicionado a que todos los destinos estén finalizados.
 
 ---
 
@@ -32,10 +33,11 @@
 - **Decisión del equipo:** Modelar la solución en cuatro perspectivas sincronizadas (`3 BPMN`, `1 UML de Casos de Uso`, `1 UML de Clases` en inglés coherente 1:1 con `src/domain/` y `1 Modelo Físico v2` de 8 tablas).
 - **Evidencia del proyecto:** Fuentes editables `.drawio` e imágenes `.svg` en [`docs/diagrams/`](./diagrams/), detalladas en [`docs/modelos_y_arquitectura.md`](./modelos_y_arquitectura.md) y [`docs/validacion_bd.md`](./validacion_bd.md).
 
-### 2.1. Procesos BPMN de los Tres Hitos
+### 2.1. Procesos BPMN de los Hitos y del Asistente de Viajes
 1. **Gestión de Destinos:** ![BPMN 1](./diagrams/01_bpmn_gestion_destinos.svg)
 2. **Preparación de Paquetes y Salidas:** ![BPMN 2](./diagrams/02_bpmn_preparacion_paquetes.svg)
 3. **Reservas Multipasajero y Seguimiento:** ![BPMN 3](./diagrams/03_bpmn_reservas_y_seguimiento.svg)
+4. **Asistente de Viajes (Seguimiento Secuencial):** ![BPMN 4](./diagrams/08_bpmn_asistente_viajes.svg)
 
 ### 2.2. Diagrama UML de Casos de Uso Integrado
 Define el límite del sistema y las operaciones habilitadas para **Administrador** y **Cliente**:
@@ -97,6 +99,13 @@ Implementa las 8 tablas normalizadas con claves primarias, claves foráneas (`ON
 | **VA-13** | Incorporar seguimiento del viaje por etapas, historial y reporte filtrado | Alta | `RF-12`, `RF-13` | Sprint 3 | Listo |
 | **VA-14** | Ejecutar pruebas de calidad, corregir fallos y documentar auditoría con IA | Alta | `RF-14`, `RNF-01..RNF-06` | Sprint 3 | Listo |
 | **VA-15** | Actualizar documentación, alinear modelos v2 y redactar Informe Técnico | Alta | Trazabilidad integral ES4 | Sprint 3 | Listo |
+| **VA-16** | Análisis de requerimientos (`RF-15..21`), actores y reglas del Asistente de Viajes | Alta | `RF-15..RF-21`, `RN-01..RN-06` | Sprint 4 | Listo |
+| **VA-17** | Modelar diagrama BPMN del Asistente de Viajes y explicar el proceso | Alta | `RF-15..RF-21` | Sprint 4 | Listo |
+| **VA-18** | Actualizar BD (`departure_stages`, `departure_stage_logs`, rol `assistant`) y dominio | Alta | `RF-15`, `RF-19..RF-21`, `RNF-03` | Sprint 4 | Listo |
+| **VA-19** | Implementar servicios, RBAC (`require_assistant_or_admin`) y reglas secuenciales | Alta | `RF-15..RF-21`, `RN-01..RN-06` | Sprint 4 | Listo |
+| **VA-20** | Agregar menú de consola del Asistente con retornos estrictos del BPMN | Media | `RF-15..RF-21`, `RF-14` | Sprint 4 | Listo |
+| **VA-21** | Ampliar suite a 12 pruebas automatizadas y validar en MySQL (WampServer) y SQLite | Alta | `RF-15..RF-21`, `RNF-01..RNF-06` | Sprint 4 | Listo |
+| **VA-22** | Alinear diagramas UML/BD, `README.md` e Informe Técnico final | Media | Trazabilidad integral Sprint 4 | Sprint 4 | En revisión |
 
 ### 4.2. Sprint Backlog y Cronograma de Entregas (Semanas 15 a 18)
 
@@ -104,7 +113,8 @@ Implementa las 8 tablas normalizadas con claves primarias, claves foráneas (`ON
 | :--- | :---: | :--- | :---: | :--- |
 | **Sprint 1 (Hito 1)** | Semana 15 | Análisis de requerimientos, borrador de BD y base por capas con SQLite. | `VA-1` a `VA-5` | Matriz ERS en `docs/requerimientos.md`, `plantilla BDD.jpg`, `.env.example`, `.gitignore`, conexión SQLite verificada. |
 | **Sprint 2 (Diseño + CRUD)** | Semana 16 | Diseño integrado BPMN/UML/BD v2 y primer CRUD completo por capas. | `VA-6` a `VA-10` | `docs/diagrams/` (`.drawio` + `.svg`), `docs/validacion_bd.md` (10 preguntas), scripts SQLite/MySQL y CRUD de Destinos. |
-| **Sprint 3 (Integración)** | Semanas 17–18 | Integrar paquetes, salidas, reservas multipasajero, RBAC, seguimiento, pruebas e informe. | `VA-11` a `VA-15` | Sistema integrado en inglés (`src/`), UI en español, `9/9` tests OK, bitácora IA/pruebas, 8 PRs fusionados e Informe Técnico. |
+| **Sprint 3 (Integración)** | Semanas 17–18 | Integrar paquetes, salidas, reservas multipasajero, RBAC, seguimiento, pruebas e informe. | `VA-11` a `VA-15` | Sistema integrado en inglés (`src/`), UI en español, `9/9` tests OK, bitácora IA/pruebas, PRs fusionados e Informe Técnico. |
+| **Sprint 4 (Asistente de Viajes)** | Ampliación U4 | Incorporar rol `assistant`, BPMN secuencial, tablas de seguimiento/bitácora, menú operativo y pruebas duales. | `VA-16` a `VA-22` | `RF-15..21`, `08_bpmn_asistente_viajes`, `DepartureStageDAO`, `_show_assistant_menu`, `12/12` tests OK en MySQL (WampServer) y SQLite. |
 | **Cierre y Defensa** | Semana 18 | Carga final en plataforma AAI y defensa argumentativa individual. | Cierre ES4 | Informe técnico exportado en AAI (antes de 23:00 hrs) y defensa técnica de arquitectura, seguridad, BD y uso de IA. |
 
 ### 4.3. Evidencia de Ramas y Pull Requests Fusionados hacia `main`
@@ -127,6 +137,14 @@ Todas las entregas de diseño, código y documentación posteriores al Sprint 2 
 | **VA-15** | `docs/va-15-env-example-wampserver` | `278917e` | `819ece2` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/11 |
 | **VA-14** | `fix/va-14-clean-unnecessary-comments` | `76792cb` | `062bcc1` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/12 |
 | **VA-15** | `fix/va-15-fix-diagram-layout-and-svg` | `21afdda` | `b7cbb6d` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/13 |
+| **VA-15** | `docs/va-15-final-release-sync` | `087f951` | `48f73df` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/14 |
+| **VA-16** | `docs/va-16-assistant-requirements-and-actors` | `51ef8f3` | `e58e736` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/15 |
+| **VA-17** | `docs/va-17-bpmn-travel-assistant` | `de5710f` | `b550809` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/16 |
+| **VA-17** | `docs/va-17-update-bpmn-diagram` | `4fc93c6` | `3830ccd` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/17 |
+| **VA-18** | `feature/va-18-assistant-db-and-domain` | `39a247f` | `a7fc2ea` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/18 |
+| **VA-19** | `feature/va-19-assistant-services-and-rules` | `f4a2903` | `ca125f5` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/19 |
+| **VA-20** | `feature/va-20-assistant-console-menu` | `2f147f7` | `417f111` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/20 |
+| **VA-21** | `feature/va-21-assistant-tests` | `ca2133d` | `d92c93f` | https://github.com/javiervicencio09/Proyecto-Aventura/pull/21 |
 
 - **Resultado comprobado:** El historial de `main` conserva íntegra la trazabilidad de cada historia de Jira mediante commits de fusión verificables en GitHub (`Commits` y `Pull Requests` cerrados/merged).
 
@@ -154,7 +172,7 @@ Todas las entregas de diseño, código y documentación posteriores al Sprint 2 
 - **Preparación y ejecución reproducible (SQLite y MySQL):**
   1. Clonar el repositorio e instalar dependencias: `pip install -r requirements.txt`.
   2. Copiar plantilla de entorno: `copy .env.example .env` y seleccionar el motor (`DB_ENGINE=sqlite` con `DB_NAME=viajes_aventura.db`, o `DB_ENGINE=mysql` cargando [`docs/sql/schema_mysql.sql`](./sql/schema_mysql.sql) en WampServer/XAMPP MySQL).
-  3. Ejecutar la suite automatizada de pruebas por capas: `python -m unittest tests/test_layers.py -v` (**Resultado verificado en `main`: `Ran 9 tests ... OK`**).
+  3. Ejecutar la suite automatizada de pruebas por capas: `python -m unittest tests/test_layers.py -v` (**Resultado verificado en MySQL/WampServer y SQLite: `Ran 12 tests ... OK`**).
   4. Iniciar el sistema interactivo en consola: `python main.py` (guía completa de demostración y credenciales semilla en [`README.md`](../README.md)).
 
 ---
