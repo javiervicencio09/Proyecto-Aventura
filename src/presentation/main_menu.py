@@ -1039,7 +1039,29 @@ class ConsoleApplication:
                 print("  (Requisitos clave: mín. 8 caracteres, mayúscula, minúscula y número o símbolo)")
                 client_password = prompt_password("Contraseña para el nuevo cliente")
             else:
-                client_email = prompt_text("Correo electrónico del cliente existente")
+                clear_screen()
+                print_header(f"Clientes Registrados — Asociar a Salida #{dep.id} ({selected['pkg'].name})")
+                clients = self.auth_service.list_clients(self.current_user)
+                if not clients:
+                    print("\n  [!] No existen clientes registrados todavía. Use la opción 1 para registrar uno nuevo.")
+                    pause()
+                    continue
+                c_cols = ["ID", "Nombre Completo", "Correo Electrónico"]
+                c_rows = [[c.id, c.full_name, c.email] for c in clients]
+                print_table(c_cols, c_rows)
+                raw_client = prompt_text("\nIngrese el ID o Correo del cliente (0 para volver)")
+                if raw_client == "0":
+                    continue
+                if raw_client.isdigit():
+                    found = next((c for c in clients if c.id == int(raw_client)), None)
+                    if not found:
+                        print(f"\n  [RECHAZADO] No existe un cliente registrado con ID {raw_client}.")
+                        pause()
+                        continue
+                    client_email = found.email
+                    print(f"  -> Cliente seleccionado: {found.full_name} <{found.email}>")
+                else:
+                    client_email = raw_client
 
             passengers_data = []
             for idx in range(1, pax_count + 1):

@@ -3,7 +3,7 @@ from ..domain.security import hash_password, validate_password_strength
 from ..domain.user import User
 from ..persistence.connection import get_engine
 from ..persistence.daos.user_dao import UserDAO
-from .authorization import require_admin
+from .authorization import require_admin, require_assistant_or_admin
 
 class AuthService:
     """Manages secure client registration, login verification, and admin user queries."""
@@ -94,3 +94,11 @@ class AuthService:
     def list_users(self, actor: User) -> List[User]:
         require_admin(actor)
         return [self._map_user(row) for row in self.user_dao.list_all()]
+
+    def list_clients(self, actor: User) -> List[User]:
+        require_assistant_or_admin(actor)
+        return [
+            self._map_user(row)
+            for row in self.user_dao.list_all()
+            if (row.get("role") or "").strip().lower() == "client"
+        ]
